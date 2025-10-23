@@ -1,4 +1,4 @@
-package com.fulda.sahaj.demo.Models;
+package com.fulda.sahaj.demo.Products.Models;
 
 
 public class Product {

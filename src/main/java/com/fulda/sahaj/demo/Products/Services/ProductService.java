@@ -1,12 +1,11 @@
-package com.fulda.sahaj.demo.Services;
+package com.fulda.sahaj.demo.Products.Services;
 
-import com.fulda.sahaj.demo.Models.Product;
+import com.fulda.sahaj.demo.Products.Models.Product;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Objects;
 
 @Service
 public class ProductService {

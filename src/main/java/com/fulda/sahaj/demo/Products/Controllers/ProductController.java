@@ -1,9 +1,8 @@
-package com.fulda.sahaj.demo.Controllers;
+package com.fulda.sahaj.demo.Products.Controllers;
 
-import com.fulda.sahaj.demo.Models.Product;
-import com.fulda.sahaj.demo.Services.ProductService;
+import com.fulda.sahaj.demo.Products.Models.Product;
+import com.fulda.sahaj.demo.Products.Services.ProductService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
