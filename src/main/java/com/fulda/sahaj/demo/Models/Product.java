@@ -1,17 +1,19 @@
 package com.fulda.sahaj.demo.Models;
 
-import java.util.ArrayList;
-import java.util.List;
 
 public class Product {
     private int id;
     private String name;
     private float price;
+    private String size;
+    private String color;
 
-    public Product(int id, String name, double price) {
+    public Product(int id, String name, double price, String size, String color) {
         this.id = id;
         this.name = name;
         this.price = (float) price;
+        this.size = size;
+        this.color = color;
     }
 
     public Integer getId() {
@@ -36,5 +38,20 @@ public class Product {
 
     public void setPrice(float price) {
         this.price = price;
+    }
+    public String getSize() {
+        return size;
+    }
+
+    public void setSize(String size) {
+        this.size = size;
+    }
+
+    public String getColor() {
+        return color;
+    }
+
+    public void setColor(String color) {
+        this.color = color;
     }
 }
