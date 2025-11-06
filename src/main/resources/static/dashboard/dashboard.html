@@ -89,6 +89,106 @@
             padding: 8px 15px;
             font-size: 12px;
         }
+        .form-section {
+            margin-top: 20px;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            border-left: 3px solid #007bff;
+        }
+        .form-section h3 {
+            margin-top: 0;
+            color: #333;
+            font-size: 1.2em;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: #007bff;
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        .btn-warning {
+            background-color: #ffc107;
+            color: #333;
+        }
+        .btn-warning:hover {
+            background-color: #e0a800;
+        }
+        .btn-danger {
+            background-color: #dc3545;
+            color: white;
+        }
+        .btn-danger:hover {
+            background-color: #c82333;
+        }
+        .message {
+            padding: 10px;
+            margin-bottom: 15px;
+            border-radius: 4px;
+            display: none;
+            font-size: 14px;
+        }
+        .message.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+        .message.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+        .result-display {
+            margin-top: 15px;
+            padding: 15px;
+            background-color: white;
+            border-radius: 4px;
+            display: none;
+        }
+        .result-display h4 {
+            margin-top: 0;
+            color: #333;
+        }
+        .product-item {
+            padding: 8px;
+            margin: 5px 0;
+            background-color: #f8f9fa;
+            border-radius: 3px;
+            border-left: 3px solid #007bff;
+            font-size: 13px;
+        }
+        .product-field {
+            padding: 3px 0;
+            font-size: 13px;
+        }
+        .product-field strong {
+            color: #555;
+            display: inline-block;
+            width: 60px;
+        }
     </style>
 </head>
 <body>
@@ -103,6 +203,10 @@
             <h2>Product Endpoints</h2>
             <div class="button-group">
                 <a href="/products" class="btn btn-primary" target="_blank">Get All Products</a>
+                <a href="/create/product.html" class="btn btn-primary">Create New Product</a>
+                <a href="/create/product-api.html" class="btn btn-primary">Create New Product API</a>
+                <a href="/update/product-update-api.html" class="btn btn-warning">Update Product (Page)</a>
+                <a href="/delete/product-delete-api.html" class="btn btn-danger">Delete Product (Page)</a>
             </div>
             <div class="id-list">
                 <strong>Get Product by ID:</strong>
@@ -111,6 +215,60 @@
                 <a href="/products/3" class="btn btn-info" target="_blank">Product 3</a>
                 <a href="/products/4" class="btn btn-info" target="_blank">Product 4</a>
                 <a href="/products/5" class="btn btn-info" target="_blank">Product 5</a>
+            </div>
+
+            <!-- Update Product Form -->
+            <div class="form-section">
+                <h3>Update Product</h3>
+                <div id="updateMessage" class="message"></div>
+                <form id="updateForm" onsubmit="updateProduct(event)">
+                    <div class="form-group">
+                        <label for="updateId">Product ID:</label>
+                        <input type="number" id="updateId" name="updateId" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="updateName">Name:</label>
+                            <input type="text" id="updateName" name="updateName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="updatePrice">Price:</label>
+                            <input type="number" id="updatePrice" name="updatePrice" step="0.01" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="updateSize">Size:</label>
+                            <input type="text" id="updateSize" name="updateSize" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="updateColor">Color:</label>
+                            <input type="text" id="updateColor" name="updateColor" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-warning">Update Product</button>
+                </form>
+                <div id="updateResult" class="result-display">
+                    <h4>Updated Product:</h4>
+                    <div id="updateProductContent"></div>
+                </div>
+            </div>
+
+            <!-- Delete Product Form -->
+            <div class="form-section" style="border-left-color: #dc3545;">
+                <h3>Delete Product</h3>
+                <div id="deleteMessage" class="message"></div>
+                <form id="deleteForm" onsubmit="deleteProduct(event)">
+                    <div class="form-group">
+                        <label for="deleteId">Product ID to Delete:</label>
+                        <input type="number" id="deleteId" name="deleteId" required>
+                    </div>
+                    <button type="submit" class="btn btn-danger">Delete Product</button>
+                </form>
+                <div id="deleteResult" class="result-display">
+                    <h4>Remaining Products:</h4>
+                    <div id="deleteProductsContent"></div>
+                </div>
             </div>
         </div>
 
@@ -136,5 +294,152 @@
             </p>
         </div>
     </div>
+
+    <script>
+        function updateProduct(event) {
+            event.preventDefault();
+            const id = document.getElementById('updateId').value;
+            const name = document.getElementById('updateName').value;
+            const price = document.getElementById('updatePrice').value;
+            const size = document.getElementById('updateSize').value;
+            const color = document.getElementById('updateColor').value;
+
+            if (!id) {
+                showUpdateMessage('Please enter a product ID', 'error');
+                return;
+            }
+
+            fetch(`/api/products/${id}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ name, price, size, color })
+            })
+            .then(response => {
+                if (response.ok) {
+                    return response.json();
+                } else if (response.status === 404) {
+                    return response.json().then(data => {
+                        throw new Error(data.message || 'Product not found');
+                    });
+                } else if (response.status === 400) {
+                    return response.json().then(data => {
+                        throw new Error(data.message || 'Invalid request');
+                    });
+                } else {
+                    return response.json().then(data => {
+                        throw new Error(data.message || 'Failed to update product');
+                    });
+                }
+            })
+            .then(data => {
+                console.log('Update successful:', data);
+                showUpdateMessage(data.message || 'Product updated successfully', 'success');
+                
+                if (data.data) {
+                    displayUpdatedProduct(data.data);
+                }
+            })
+            .catch(error => {
+                console.error('Update error:', error);
+                showUpdateMessage(error.message || 'An error occurred while updating the product', 'error');
+                document.getElementById('updateResult').style.display = 'none';
+            });
+        }
+
+        function showUpdateMessage(message, type) {
+            const messageDiv = document.getElementById('updateMessage');
+            messageDiv.textContent = message;
+            messageDiv.className = 'message ' + type;
+        }
+
+        function displayUpdatedProduct(product) {
+            const productContent = document.getElementById('updateProductContent');
+            const resultDisplay = document.getElementById('updateResult');
+            
+            productContent.innerHTML = `
+                <div class="product-field"><strong>ID:</strong> ${product.id}</div>
+                <div class="product-field"><strong>Name:</strong> ${product.name}</div>
+                <div class="product-field"><strong>Price:</strong> $${product.price}</div>
+                <div class="product-field"><strong>Size:</strong> ${product.size}</div>
+                <div class="product-field"><strong>Color:</strong> ${product.color}</div>
+            `;
+            
+            resultDisplay.style.display = 'block';
+        }
+
+        function deleteProduct(event) {
+            event.preventDefault();
+            const id = document.getElementById('deleteId').value;
+            
+            if (!id) {
+                showDeleteMessage('Please enter a product ID', 'error');
+                return;
+            }
+
+            fetch(`/api/products/${id}`, {
+                method: 'DELETE',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => {
+                if (response.ok) {
+                    return response.json();
+                } else if (response.status === 404) {
+                    return response.json().then(data => {
+                        throw new Error(data.message || 'Product not found');
+                    });
+                } else {
+                    return response.json().then(data => {
+                        throw new Error(data.message || 'Failed to delete product');
+                    });
+                }
+            })
+            .then(data => {
+                console.log('Deletion successful:', data);
+                showDeleteMessage(data.message || 'Product deleted successfully', 'success');
+                
+                if (data.data && data.data.length > 0) {
+                    displayRemainingProducts(data.data);
+                } else {
+                    document.getElementById('deleteResult').style.display = 'none';
+                }
+            })
+            .catch(error => {
+                console.error('Deletion error:', error);
+                showDeleteMessage(error.message || 'An error occurred while deleting the product', 'error');
+                document.getElementById('deleteResult').style.display = 'none';
+            });
+        }
+
+        function showDeleteMessage(message, type) {
+            const messageDiv = document.getElementById('deleteMessage');
+            messageDiv.textContent = message;
+            messageDiv.className = 'message ' + type;
+        }
+
+        function displayRemainingProducts(products) {
+            const productsContent = document.getElementById('deleteProductsContent');
+            const resultDisplay = document.getElementById('deleteResult');
+            
+            if (products.length === 0) {
+                productsContent.innerHTML = '<p>No products remaining.</p>';
+            } else {
+                productsContent.innerHTML = products.map(product => 
+                    `<div class="product-item">
+                        <strong>ID:</strong> ${product.id} | 
+                        <strong>Name:</strong> ${product.name} | 
+                        <strong>Price:</strong> $${product.price} | 
+                        <strong>Size:</strong> ${product.size} | 
+                        <strong>Color:</strong> ${product.color}
+                    </div>`
+                ).join('');
+            }
+            
+            resultDisplay.style.display = 'block';
+        }
+    </script>
 </body>
 </html>

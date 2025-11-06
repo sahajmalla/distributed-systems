@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Update Product</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f4f4f4;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            border-bottom: 3px solid #ffc107;
+            padding-bottom: 10px;
+            margin-bottom: 30px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: bold;
+        }
+        input[type="text"],
+        input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+        input[type="text"]:focus,
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #ffc107;
+        }
+        .btn {
+            padding: 12px 30px;
+            background-color: #ffc107;
+            color: #333;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+        .btn:hover {
+            background-color: #e0a800;
+        }
+        .back-link {
+            margin-bottom: 20px;
+        }
+        .btn-secondary {
+            background-color: #6c757d;
+            padding: 10px 20px;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 14px;
+            color: white;
+            border-radius: 5px;
+        }
+        .btn-secondary:hover {
+            background-color: #545b62;
+        }
+        .message {
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            display: none;
+        }
+        .message.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+        .message.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+        .product-display {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            border-left: 3px solid #ffc107;
+        }
+        .product-display h3 {
+            margin-top: 0;
+            color: #333;
+        }
+        .product-field {
+            padding: 5px 0;
+            border-bottom: 1px solid #dee2e6;
+        }
+        .product-field:last-child {
+            border-bottom: none;
+        }
+        .product-field strong {
+            color: #555;
+            display: inline-block;
+            width: 80px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Update Product</h1>
+        
+        <div class="back-link">
+            <a href="/dashboard/dashboard.html" class="btn-secondary">← Back to Dashboard</a>
+        </div>
+
+        <div id="message" class="message"></div>
+
+        <form id="productForm" onsubmit="updateProduct(event)">
+            <div class="form-group">
+                <label for="id">Product ID:</label>
+                <input type="number" id="id" name="id" required>
+            </div>
+
+            <div class="form-group">
+                <label for="name">Name:</label>
+                <input type="text" id="name" name="name" required>
+            </div>
+
+            <div class="form-group">
+                <label for="price">Price:</label>
+                <input type="number" id="price" name="price" step="0.01" required>
+            </div>
+
+            <div class="form-group">
+                <label for="size">Size:</label>
+                <input type="text" id="size" name="size" required>
+            </div>
+
+            <div class="form-group">
+                <label for="color">Color:</label>
+                <input type="text" id="color" name="color" required>
+            </div>
+
+            <div class="form-group">
+                <button type="submit" class="btn">Update Product</button>
+            </div>
+        </form>
+
+        <div id="productDisplay" class="product-display" style="display: none;">
+            <h3>Updated Product:</h3>
+            <div id="productContent"></div>
+        </div>
+    </div>
+
+    <script>
+        function updateProduct(event) {
+            event.preventDefault();
+            const id = document.getElementById('id').value;
+            const name = document.getElementById('name').value;
+            const price = document.getElementById('price').value;
+            const size = document.getElementById('size').value;
+            const color = document.getElementById('color').value;
+
+            if (!id) {
+                showMessage('Please enter a product ID', 'error');
+                return;
+            }
+
+            fetch(`/api/products/${id}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ name, price, size, color })
+            })
+            .then(response => {
+                if (response.ok) {
+                    return response.json();
+                } else if (response.status === 404) {
+                    return response.json().then(data => {
+                        throw new Error(data.message || 'Product not found');
+                    });
+                } else if (response.status === 400) {
+                    return response.json().then(data => {
+                        throw new Error(data.message || 'Invalid request');
+                    });
+                } else {
+                    return response.json().then(data => {
+                        throw new Error(data.message || 'Failed to update product');
+                    });
+                }
+            })
+            .then(data => {
+                console.log('Update successful:', data);
+                showMessage(data.message || 'Product updated successfully', 'success');
+                
+                // Display updated product
+                if (data.data) {
+                    displayUpdatedProduct(data.data);
+                }
+            })
+            .catch(error => {
+                console.error('Update error:', error);
+                showMessage(error.message || 'An error occurred while updating the product', 'error');
+                document.getElementById('productDisplay').style.display = 'none';
+            });
+        }
+
+        function showMessage(message, type) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.textContent = message;
+            messageDiv.className = 'message ' + type;
+        }
+
+        function displayUpdatedProduct(product) {
+            const productContent = document.getElementById('productContent');
+            const productDisplay = document.getElementById('productDisplay');
+            
+            productContent.innerHTML = `
+                <div class="product-field"><strong>ID:</strong> ${product.id}</div>
+                <div class="product-field"><strong>Name:</strong> ${product.name}</div>
+                <div class="product-field"><strong>Price:</strong> $${product.price}</div>
+                <div class="product-field"><strong>Size:</strong> ${product.size}</div>
+                <div class="product-field"><strong>Color:</strong> ${product.color}</div>
+            `;
+            
+            productDisplay.style.display = 'block';
+        }
+    </script>
+</body>
+</html>

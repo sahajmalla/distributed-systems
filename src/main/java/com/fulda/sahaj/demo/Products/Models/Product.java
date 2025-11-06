@@ -8,6 +8,10 @@ public class Product {
     private String size;
     private String color;
 
+    public Product() {
+        // Default constructor for JSON deserialization
+    }
+
     public Product(int id, String name, double price, String size, String color) {
         this.id = id;
         this.name = name;

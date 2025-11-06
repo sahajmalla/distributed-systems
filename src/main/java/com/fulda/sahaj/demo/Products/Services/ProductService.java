@@ -30,4 +30,43 @@ public class ProductService {
     public List<Product> findProductById(int id){
         return Collections.singletonList(products.stream().filter(product -> product.getId() == id).findFirst().orElse(null));
     }
+
+    public Product addProduct(Product product) {
+        if(products.stream().anyMatch(
+            p -> p.getId() == product.getId() || 
+            p.getName().equals(product.getName()) || 
+            p.getSize().equals(product.getSize()) || 
+            p.getColor().equals(product.getColor())
+            )){
+            throw new RuntimeException("Product already exists");   
+        }
+        products.add(product);
+        return product;
+    }
+
+    public Product updateProduct(Integer id, Product product) {
+        Product existingProduct = products.stream()
+            .filter(p -> p.getId() == id)
+            .findFirst()
+            .orElse(null);
+        
+        if (existingProduct == null) {
+            throw new RuntimeException("Product with ID " + id + " not found");
+        }
+        
+        existingProduct.setName(product.getName());
+        existingProduct.setPrice(product.getPrice());
+        existingProduct.setSize(product.getSize());
+        existingProduct.setColor(product.getColor());
+        
+        return existingProduct;
+    }
+
+    public List<Product> deleteProduct(Integer id) {
+        boolean removed = products.removeIf(product -> product.getId() == id);
+        if (!removed) {
+            throw new RuntimeException("Product with ID " + id + " not found");
+        }
+        return products;
+    }
 }
