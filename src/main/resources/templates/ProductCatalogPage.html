@@ -12,6 +12,7 @@
                 <li th:each="product : ${products}">
                     <p th:text="${product.name}"></p>
                     <a th:href="@{/mvc/products/{id}(id=${product.id})}">View Details</a>
+                    <a th:if="${editMode}" th:href="@{/mvc/products/delete/{id}(id=${product.id})}">Delete</a>
                 </li>
             </ul>
         </div>
