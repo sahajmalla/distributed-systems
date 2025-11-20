@@ -4,12 +4,12 @@ import com.fulda.sahaj.demo.Products.DTO.ProductDetailDTO;
 import com.fulda.sahaj.demo.Products.Models.Product;
 import com.fulda.sahaj.demo.Products.Services.InventoryService;
 import com.fulda.sahaj.demo.Products.Services.ProductService;
-import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Objects;
 
-@Component
+@Service
 public class ProductCatalogFacade {
 
     private final ProductService productService;
