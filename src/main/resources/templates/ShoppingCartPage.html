@@ -1,0 +1,45 @@
+<html xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <title>Shopping Cart</title>
+    </head>
+    <body>
+        <header>
+            <nav>
+                <a href="/mvc/products">Catalog</a> |
+                <a href="/cart">Cart</a>
+            </nav>
+        </header>
+
+        <h1>Your Shopping Cart</h1>
+
+        <section th:if="${cart != null}">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Quantity</th>
+                        <th>Unit Price</th>
+                        <th>Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:if="${#maps.isEmpty(cart.products)}">
+                        <td colspan="4">Your cart is empty.</td>
+                    </tr>
+                    <tr th:each="entry : ${cart.products.entrySet()}">
+                        <td th:text="${entry.key.name}">Product Name</td>
+                        <td th:text="${entry.value}">Quantity</td>
+                        <td th:text="${entry.key.price}">Unit Price</td>
+                        <td th:text="${entry.key.price * entry.value}">Subtotal</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div>
+                <p>Total Items: <span th:text="${cart.totalQuantity}">0</span></p>
+                <p>Total Price: <span th:text="${cart.totalPrice}">0.00</span></p>
+            </div>
+        </section>
+    </body>
+</html>
+
