@@ -1,6 +1,7 @@
 package com.fulda.sahaj.demo.Products.Controllers;
 
-import com.fulda.sahaj.demo.Products.Models.Product;
+import com.fulda.sahaj.demo.Products.DTO.ProductDetailDTO;
+import com.fulda.sahaj.demo.Products.Facades.ProductCatalogFacade;
 import com.fulda.sahaj.demo.Products.Services.ProductService;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,12 +20,15 @@ public class ProductCatalogController {
     @Autowired
     private ProductService productService;
 
+    @Autowired
+    private ProductCatalogFacade productCatalogFacade;
+
     @GetMapping("/mvc/products")
     public String getProductCatalogPage(
         Model model,
         @RequestParam (value="mode", required = false, defaultValue = "false") 
         boolean editMode) {
-        List<Product> products = productService.getAll(null);
+        List<ProductDetailDTO> products = productCatalogFacade.getCatalogProducts();
         model.addAttribute("products", products);
         model.addAttribute("editMode", editMode);
         return "ProductCatalogPage";
@@ -35,7 +39,8 @@ public class ProductCatalogController {
     @RequestParam (value="mode", required = false, defaultValue = "true") 
     boolean editMode) {
         try{
-            List<Product> products = productService.deleteProduct(id);
+            productService.deleteProduct(id);
+            List<ProductDetailDTO> products = productCatalogFacade.getCatalogProducts();
             model.addAttribute("products", products);
             model.addAttribute("editMode", editMode);
             return "ProductCatalogPage";

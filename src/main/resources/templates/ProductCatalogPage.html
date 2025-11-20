@@ -11,6 +11,11 @@
             <ul>
                 <li th:each="product : ${products}">
                     <p th:text="${product.name}"></p>
+                    <p>
+                        <span>Stock: </span>
+                        <span th:text="${product.stock}"></span>
+                        <span th:if="${product.soldOut}" style="color:red;">(Sold out)</span>
+                    </p>
                     <a th:href="@{/mvc/products/{id}(id=${product.id})}">View Details</a>
                     <a th:if="${editMode}" th:href="@{/mvc/products/delete/{id}(id=${product.id})}">Delete</a>
                 </li>
