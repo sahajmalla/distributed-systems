@@ -17,7 +17,7 @@
                         <span th:text="${product.stock}"></span>
                         <span th:if="${product.soldOut}" style="color:red;">(Sold out)</span>
                     </p>
-                    <a th:href="@{/cart-add/{id}(id=${product.id})}">Add to Cart</a>
+                    <a th:unless="${product.soldOut}" th:href="@{/cart-add/{id}(id=${product.id})}">Add to Cart</a>
                 </li>
             </ul>
         </div>
