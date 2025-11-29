@@ -22,7 +22,7 @@ public class ShoppingCartController {
     }
 
     @GetMapping("/cart-add/{id}")
-    public String addProductToCart(@PathVariable Integer id) {
+    public String addProductToCart(@PathVariable Long id) {
         addToCartFacade.addToCart(id);
         return "redirect:/cart";
     }

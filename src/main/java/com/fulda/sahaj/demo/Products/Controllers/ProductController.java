@@ -22,7 +22,7 @@ public class ProductController {
     }
 
     @GetMapping("/products/{id}")
-    public List<Product> findProductById(@PathVariable Integer id){
+    public List<Product> findProductById(@PathVariable Long id){
             return productService.findProductById(id);
     }
 
@@ -38,9 +38,10 @@ public class ProductController {
         }
     }
     @PostMapping("/products")
-    public String createProductForm(@RequestParam Integer id, @RequestParam String name, @RequestParam String price, @RequestParam String size, @RequestParam String color) {
+    public String createProductForm(@RequestParam(required = false) Long id, @RequestParam String name, @RequestParam String price, @RequestParam String size, @RequestParam String color) {
         try{
-            Product product = new Product(id, name, Double.parseDouble(price), size, color);
+            Long productId = (id != null && id == 0) ? null : id;
+            Product product = new Product(productId, name, Double.parseDouble(price), size, color);
             product = productService.addProduct(product);
             return "Product created successfully";
         } catch (Exception e) {
@@ -49,7 +50,7 @@ public class ProductController {
     }
 
     @PutMapping("/api/products/{id}")
-    public ResponseEntity<ApiResponse<Product>> updateProduct(@PathVariable Integer id, @RequestBody Product product) {
+    public ResponseEntity<ApiResponse<Product>> updateProduct(@PathVariable Long id, @RequestBody Product product) {
         try{
             if (product.getId() != null && !product.getId().equals(id)) {
                 ApiResponse<Product> response = new ApiResponse<>("Product ID in path does not match ID in request body", null);
@@ -73,7 +74,7 @@ public class ProductController {
     }
 
     @DeleteMapping("/api/products/{id}")
-    public ResponseEntity<ApiResponse<List<Product>>> deleteProduct(@PathVariable Integer id) {
+    public ResponseEntity<ApiResponse<List<Product>>> deleteProduct(@PathVariable Long id) {
         try{
             List<Product> remainingProducts = productService.deleteProduct(id);
             ApiResponse<List<Product>> response = new ApiResponse<>("Product deleted successfully", remainingProducts);

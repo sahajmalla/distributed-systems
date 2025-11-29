@@ -35,7 +35,7 @@ public class ProductCatalogController {
     }
 
     @GetMapping("/mvc/products/delete/{id}")
-    public String deleteProduct(@PathVariable Integer id, Model model, 
+    public String deleteProduct(@PathVariable Long id, Model model, 
     @RequestParam (value="mode", required = false, defaultValue = "true") 
     boolean editMode) {
         try{

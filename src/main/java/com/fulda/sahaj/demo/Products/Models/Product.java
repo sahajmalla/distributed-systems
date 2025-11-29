@@ -6,7 +6,7 @@ import jakarta.persistence.*;
 public class Product {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int id;
+    private Long id;
     private String name;
     private float price;
     private String size;
@@ -16,7 +16,7 @@ public class Product {
         // Default constructor for JSON deserialization
     }
 
-    public Product(int id, String name, double price, String size, String color) {
+    public Product(Long id, String name, double price, String size, String color) {
         this.id = id;
         this.name = name;
         this.price = (float) price;
@@ -24,11 +24,11 @@ public class Product {
         this.color = color;
     }
 
-    public Integer getId() {
+    public Long getId() {
         return id;
     }
 
-    public void setId(int id) {
+    public void setId(Long id) {
         this.id = id;
     }
 

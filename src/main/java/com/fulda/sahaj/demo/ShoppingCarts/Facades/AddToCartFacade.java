@@ -17,7 +17,7 @@ public class AddToCartFacade {
         this.inventoryService = inventoryService;
     }
 
-    public void addToCart(Integer productId) {
+    public void addToCart(Long productId) {
         int stock = inventoryService.getStockForProductId(productId);
         if (stock > 0) {
             shoppingCartService.addProductToCart(productId);

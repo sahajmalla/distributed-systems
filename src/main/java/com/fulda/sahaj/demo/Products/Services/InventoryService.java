@@ -9,25 +9,21 @@ import java.util.Map;
 @Service
 public class InventoryService {
 
-    private final Map<Integer, Integer> stockByProductId = new HashMap<>();
+    private final Map<Long, Integer> stockByProductId = new HashMap<>();
 
     public InventoryService() {
-        stockByProductId.put(1, 5);
-        stockByProductId.put(2, 12);
-        stockByProductId.put(3, 20);
-        stockByProductId.put(4, 3);
-        stockByProductId.put(5, 7);
+        // Stock will be initialized by LoadProductDatabase
     }
 
-    public Map<Integer, Integer> getCurrentInventorySnapshot() {
+    public Map<Long, Integer> getCurrentInventorySnapshot() {
         return Collections.unmodifiableMap(stockByProductId);
     }
 
-    public int getStockForProductId(Integer productId) {
+    public int getStockForProductId(Long productId) {
         return stockByProductId.getOrDefault(productId, 0);
     }
 
-    public synchronized int reduceStockForProductId(Integer productId, int quantity) {
+    public synchronized int reduceStockForProductId(Long productId, int quantity) {
         if (quantity < 0) {
             throw new IllegalArgumentException("Quantity must be non-negative");
         }
@@ -40,7 +36,7 @@ public class InventoryService {
         return updatedStock;
     }
 
-    public synchronized void setStockForProductId(Integer productId, int stock) {
+    public synchronized void setStockForProductId(Long productId, int stock) {
         if (stock < 0) {
             throw new IllegalArgumentException("Stock must be non-negative");
         }

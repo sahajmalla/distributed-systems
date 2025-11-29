@@ -1,72 +1,73 @@
 package com.fulda.sahaj.demo.Products.Services;
 
 import com.fulda.sahaj.demo.Products.Models.Product;
+import com.fulda.sahaj.demo.Products.Repositories.ProductRepository;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class ProductService {
-    private final List<Product> products = new ArrayList<>();
+    private final ProductRepository repository;
 
-    public ProductService() {
-        products.add(new Product(1, "Laptop", 999.99, "XL", "red"));
-        products.add(new Product(2, "Smartphone", 699.99, "M", "pink"));
-        products.add(new Product(3, "Headphones", 149.99, "S", "green"));
-        products.add(new Product(4, "Coffee Maker", 89.99, "XXXL", "green"));
-        products.add(new Product(5, "Office Chair", 199.99, "L", "blue"));
+    public ProductService(ProductRepository repository) {
+        this.repository = repository;
     }
 
     public List<Product> getAll(String filter) {
-        if (filter!=null && !filter.isBlank()){
-            return products.stream().filter(product -> product.getName().toLowerCase().equals(filter)
-                    || product.getColor().toLowerCase().equals(filter)).toList();
+        List<Product> allProducts = repository.findAll();
+        if (filter != null && !filter.isBlank()) {
+            return allProducts.stream()
+                    .filter(product -> product.getName().toLowerCase().equals(filter.toLowerCase())
+                            || product.getColor().toLowerCase().equals(filter.toLowerCase()))
+                    .toList();
         }
-        return products;
+        return allProducts;
     }
 
-    public List<Product> findProductById(int id){
-        return Collections.singletonList(products.stream().filter(product -> product.getId() == id).findFirst().orElse(null));
+    public List<Product> findProductById(Long id) {
+        Optional<Product> product = repository.findById(id);
+        return product.map(Collections::singletonList).orElse(Collections.emptyList());
     }
 
     public Product addProduct(Product product) {
-        if(products.stream().anyMatch(
-            p -> p.getId() == product.getId() || 
-            p.getName().equals(product.getName()) || 
-            p.getSize().equals(product.getSize()) || 
-            p.getColor().equals(product.getColor())
-            )){
-            throw new RuntimeException("Product already exists");   
+        List<Product> existingProducts = repository.findAll();
+        if (existingProducts.stream().anyMatch(
+                p -> (p.getId() != null && product.getId() != null && p.getId().equals(product.getId())) ||
+                        (p.getName().equals(product.getName()) &&
+                                p.getSize().equals(product.getSize()) &&
+                                p.getColor().equals(product.getColor())))) {
+            throw new RuntimeException("Product already exists");
         }
-        products.add(product);
-        return product;
+        if (product.getId() != null && product.getId() == 0L) {
+            product.setId(null);
+        }
+        return repository.save(product);
     }
 
-    public Product updateProduct(Integer id, Product product) {
-        Product existingProduct = products.stream()
-            .filter(p -> p.getId() == id)
-            .findFirst()
-            .orElse(null);
+    public Product updateProduct(Long id, Product product) {
+        Optional<Product> existingProductOpt = repository.findById(id);
         
-        if (existingProduct == null) {
+        if (existingProductOpt.isEmpty()) {
             throw new RuntimeException("Product with ID " + id + " not found");
         }
         
+        Product existingProduct = existingProductOpt.get();
         existingProduct.setName(product.getName());
         existingProduct.setPrice(product.getPrice());
         existingProduct.setSize(product.getSize());
         existingProduct.setColor(product.getColor());
         
-        return existingProduct;
+        return repository.save(existingProduct);
     }
 
-    public List<Product> deleteProduct(Integer id) {
-        boolean removed = products.removeIf(product -> product.getId() == id);
-        if (!removed) {
+    public List<Product> deleteProduct(Long id) {
+        if (!repository.existsById(id)) {
             throw new RuntimeException("Product with ID " + id + " not found");
         }
-        return products;
+        repository.deleteById(id);
+        return repository.findAll();
     }
 }

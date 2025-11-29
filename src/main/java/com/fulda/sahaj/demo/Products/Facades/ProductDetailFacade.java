@@ -20,7 +20,7 @@ public class ProductDetailFacade {
         this.inventoryService = inventoryService;
     }
 
-    public List<ProductDetailDTO> getProductDetailsById(Integer id) {
+    public List<ProductDetailDTO> getProductDetailsById(Long id) {
         return productService.findProductById(id)
             .stream()
             .filter(Objects::nonNull)
@@ -28,7 +28,7 @@ public class ProductDetailFacade {
             .toList();
     }
 
-    public List<Product> findProductById(Integer id) {
+    public List<Product> findProductById(Long id) {
         return productService.findProductById(id);
     }
 

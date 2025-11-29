@@ -16,7 +16,7 @@ public class ProductDetailController {
     private ProductDetailFacade productDetailFacade;
 
     @GetMapping("/mvc/products/{id}")
-    public String getProductDetailPage(Model model, @PathVariable Integer id) {
+    public String getProductDetailPage(Model model, @PathVariable Long id) {
         List<ProductDetailDTO> products = productDetailFacade.getProductDetailsById(id);
         model.addAttribute("products", products);
         return "ProductDetailPage";

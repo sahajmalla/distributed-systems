@@ -28,7 +28,7 @@ public class ProductCatalogFacade {
             .toList();
     }
 
-    public List<ProductDetailDTO> getProductDetailsById(Integer id) {
+    public List<ProductDetailDTO> getProductDetailsById(Long id) {
         return productService.findProductById(id)
             .stream()
             .filter(Objects::nonNull)

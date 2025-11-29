@@ -22,7 +22,7 @@ public class ShoppingCartService {
         return shoppingCart;
     }
 
-    public void addProductToCart(Integer productId) {
+    public void addProductToCart(Long productId) {
         Product product = productService.findProductById(productId).stream()
             .filter(Objects::nonNull)
             .findFirst()
