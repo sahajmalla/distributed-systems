@@ -70,4 +70,44 @@ public class ProductService {
         repository.deleteById(id);
         return repository.findAll();
     }
+
+    public List<Product> getProductsByColor(String color) {
+        if (color == null || color.isBlank()) {
+            return repository.findAll();
+        }
+        return repository.findByColor(color.toLowerCase());
+    }
+
+    // Specific color methods using repository
+    public List<Product> getBlackProducts() {
+        return repository.fetchAllBlackProducts();
+    }
+
+    public List<Product> getRedProducts() {
+        return repository.fetchAllRedProducts();
+    }
+
+    public List<Product> getBlueProducts() {
+        return repository.fetchAllBlueProducts();
+    }
+
+    public List<Product> getGreenProducts() {
+        return repository.fetchAllGreenProducts();
+    }
+
+    public List<Product> getPinkProducts() {
+        return repository.fetchAllPinkProducts();
+    }
+
+    public List<Product> getWhiteProducts() {
+        return repository.fetchAllWhiteProducts();
+    }
+
+    public List<Product> getSilverProducts() {
+        return repository.fetchAllSilverProducts();
+    }
+
+    public List<Product> getBrownProducts() {
+        return repository.fetchAllBrownProducts();
+    }
 }

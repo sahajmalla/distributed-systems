@@ -27,10 +27,18 @@ public class ProductCatalogController {
     public String getProductCatalogPage(
         Model model,
         @RequestParam (value="mode", required = false, defaultValue = "false") 
-        boolean editMode) {
-        List<ProductDetailDTO> products = productCatalogFacade.getCatalogProducts();
+        boolean editMode,
+        @RequestParam (value="color", required = false) 
+        String color) {
+        List<ProductDetailDTO> products;
+        if (color != null && !color.isBlank()) {
+            products = productCatalogFacade.getCatalogProductsByColor(color);
+        } else {
+            products = productCatalogFacade.getCatalogProducts();
+        }
         model.addAttribute("products", products);
         model.addAttribute("editMode", editMode);
+        model.addAttribute("selectedColor", color);
         return "ProductCatalogPage";
     }
 

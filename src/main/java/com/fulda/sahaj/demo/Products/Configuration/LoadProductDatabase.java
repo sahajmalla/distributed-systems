@@ -17,62 +17,65 @@ public class LoadProductDatabase {
     @Bean
     CommandLineRunner initDatabase(ProductRepository repository, InventoryService inventoryService) {
         return args -> {
-            log.info("Preloading products into database...");
+            long productCount = repository.count();
+            final long MAX_PRODUCTS = 50;
+            
+            if (productCount >= MAX_PRODUCTS) {
+                log.info("Database already contains {} products (max: {}). Skipping product initialization.", productCount, MAX_PRODUCTS);
+            } else {
+                log.info("Preloading products into database... Current count: {}", productCount);
 
-            // Create at least 10 different products
-            // Pass null for ID so JPA generates it automatically
-            Product product1 = new Product(null, "Laptop", 999.99, "XL", "red");
-            log.info("Preloading " + repository.save(product1));
-            
-            Product product2 = new Product(null, "Smartphone", 699.99, "M", "pink");
-            log.info("Preloading " + repository.save(product2));
-            
-            Product product3 = new Product(null, "Headphones", 149.99, "S", "green");
-            log.info("Preloading " + repository.save(product3));
-            
-            Product product4 = new Product(null, "Coffee Maker", 89.99, "XXXL", "green");
-            log.info("Preloading " + repository.save(product4));
-            
-            Product product5 = new Product(null, "Office Chair", 199.99, "L", "blue");
-            log.info("Preloading " + repository.save(product5));
-            
-            Product product6 = new Product(null, "Wireless Mouse", 29.99, "S", "black");
-            log.info("Preloading " + repository.save(product6));
-            
-            Product product7 = new Product(null, "Mechanical Keyboard", 129.99, "L", "white");
-            log.info("Preloading " + repository.save(product7));
-            
-            Product product8 = new Product(null, "Monitor", 299.99, "XL", "black");
-            log.info("Preloading " + repository.save(product8));
-            
-            Product product9 = new Product(null, "Webcam", 79.99, "M", "black");
-            log.info("Preloading " + repository.save(product9));
-            
-            Product product10 = new Product(null, "USB-C Hub", 49.99, "S", "silver");
-            log.info("Preloading " + repository.save(product10));
-            
-            Product product11 = new Product(null, "Desk Lamp", 39.99, "M", "white");
-            log.info("Preloading " + repository.save(product11));
-            
-            Product product12 = new Product(null, "Standing Desk", 449.99, "XXXL", "brown");
-            log.info("Preloading " + repository.save(product12));
+                Product product1 = new Product(null, "Laptop", 999.99, "XL", "red");
+                log.info("Preloading " + repository.save(product1));
+                
+                Product product2 = new Product(null, "Smartphone", 699.99, "M", "pink");
+                log.info("Preloading " + repository.save(product2));
+                
+                Product product3 = new Product(null, "Headphones", 149.99, "S", "green");
+                log.info("Preloading " + repository.save(product3));
+                
+                Product product4 = new Product(null, "Coffee Maker", 89.99, "XXXL", "green");
+                log.info("Preloading " + repository.save(product4));
+                
+                Product product5 = new Product(null, "Office Chair", 199.99, "L", "blue");
+                log.info("Preloading " + repository.save(product5));
+                
+                Product product6 = new Product(null, "Wireless Mouse", 29.99, "S", "black");
+                log.info("Preloading " + repository.save(product6));
+                
+                Product product7 = new Product(null, "Mechanical Keyboard", 129.99, "L", "white");
+                log.info("Preloading " + repository.save(product7));
+                
+                Product product8 = new Product(null, "Monitor", 299.99, "XL", "black");
+                log.info("Preloading " + repository.save(product8));
+                
+                Product product9 = new Product(null, "Webcam", 79.99, "M", "black");
+                log.info("Preloading " + repository.save(product9));
+                
+                Product product10 = new Product(null, "USB-C Hub", 49.99, "S", "silver");
+                log.info("Preloading " + repository.save(product10));
+                
+                Product product11 = new Product(null, "Desk Lamp", 39.99, "M", "white");
+                log.info("Preloading " + repository.save(product11));
+                
+                Product product12 = new Product(null, "Standing Desk", 449.99, "XXXL", "brown");
+                log.info("Preloading " + repository.save(product12));
+            }
 
-            // Set inventory for all products
             log.info("Setting inventory for all products...");
             repository.findAll().forEach(product -> {
-                // Set random/hardcoded stock values
-                int stock = getStockForProduct(product.getId());
-                inventoryService.setStockForProductId(product.getId(), stock);
-                log.info("Set stock for product ID " + product.getId() + " (" + product.getName() + ") to " + stock);
+                if (inventoryService.getStockForProductId(product.getId()) == 0) {
+                    int stock = getStockForProduct(product.getId());
+                    inventoryService.setStockForProductId(product.getId(), stock);
+                    log.info("Set stock for product ID " + product.getId() + " (" + product.getName() + ") to " + stock);
+                }
             });
 
-            log.info("Database initialization completed!");
+            log.info("Database initialization completed! Total products: {}", repository.count());
         };
     }
 
     private int getStockForProduct(Long productId) {
-        // Hardcoded stock values - in a real application, this would come from a database
-        // Using a simple mapping based on product ID
         return switch ((int) (productId % 10)) {
             case 0 -> 5;
             case 1 -> 12;

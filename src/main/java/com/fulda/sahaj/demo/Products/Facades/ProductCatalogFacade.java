@@ -28,6 +28,14 @@ public class ProductCatalogFacade {
             .toList();
     }
 
+    public List<ProductDetailDTO> getCatalogProductsByColor(String color) {
+        return productService
+            .getProductsByColor(color)
+            .stream()
+            .map(this::toDto)
+            .toList();
+    }
+
     public List<ProductDetailDTO> getProductDetailsById(Long id) {
         return productService.findProductById(id)
             .stream()

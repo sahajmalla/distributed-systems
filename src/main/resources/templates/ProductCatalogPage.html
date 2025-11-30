@@ -7,6 +7,23 @@
         <a href="/dashboard/dashboard.html">Back to Dashboard</a>
         <h1>Product Catalog</h1>
         
+        <div style="margin: 20px 0;">
+            <h3>Filter by Color:</h3>
+            <a href="/mvc/products" style="margin: 5px; padding: 8px 15px; background-color: #f0f0f0; text-decoration: none; border: 1px solid #ccc; border-radius: 4px; display: inline-block;">All</a>
+            <a href="/mvc/products?color=black" style="margin: 5px; padding: 8px 15px; background-color: #000; color: white; text-decoration: none; border: 1px solid #000; border-radius: 4px; display: inline-block;">Black</a>
+            <a href="/mvc/products?color=red" style="margin: 5px; padding: 8px 15px; background-color: #ff0000; color: white; text-decoration: none; border: 1px solid #ff0000; border-radius: 4px; display: inline-block;">Red</a>
+            <a href="/mvc/products?color=blue" style="margin: 5px; padding: 8px 15px; background-color: #0000ff; color: white; text-decoration: none; border: 1px solid #0000ff; border-radius: 4px; display: inline-block;">Blue</a>
+            <a href="/mvc/products?color=green" style="margin: 5px; padding: 8px 15px; background-color: #008000; color: white; text-decoration: none; border: 1px solid #008000; border-radius: 4px; display: inline-block;">Green</a>
+            <a href="/mvc/products?color=pink" style="margin: 5px; padding: 8px 15px; background-color: #ffc0cb; color: #000; text-decoration: none; border: 1px solid #ffc0cb; border-radius: 4px; display: inline-block;">Pink</a>
+            <a href="/mvc/products?color=white" style="margin: 5px; padding: 8px 15px; background-color: #fff; color: #000; text-decoration: none; border: 1px solid #ccc; border-radius: 4px; display: inline-block;">White</a>
+            <a href="/mvc/products?color=silver" style="margin: 5px; padding: 8px 15px; background-color: #c0c0c0; color: #000; text-decoration: none; border: 1px solid #c0c0c0; border-radius: 4px; display: inline-block;">Silver</a>
+            <a href="/mvc/products?color=brown" style="margin: 5px; padding: 8px 15px; background-color: #8b4513; color: white; text-decoration: none; border: 1px solid #8b4513; border-radius: 4px; display: inline-block;">Brown</a>
+        </div>
+        
+        <div th:if="${selectedColor != null and !selectedColor.empty}">
+            <p><strong>Filtered by: <span th:text="${selectedColor}"></span></strong></p>
+        </div>
+        
         <div th:if="${products !=null and !products.empty}">
             <ul>
                 <li th:each="product : ${products}">

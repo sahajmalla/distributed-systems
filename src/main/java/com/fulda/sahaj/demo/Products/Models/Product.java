@@ -3,6 +3,17 @@ package com.fulda.sahaj.demo.Products.Models;
 import jakarta.persistence.*;
 
 @Entity
+@NamedQueries({
+    @NamedQuery(name = "Product.findByColor", query = "SELECT p FROM Product p WHERE p.color = :color"),
+    @NamedQuery(name = "Product.findAllBlack", query = "SELECT p FROM Product p WHERE p.color = 'black'"),
+    @NamedQuery(name = "Product.findAllRed", query = "SELECT p FROM Product p WHERE p.color = 'red'"),
+    @NamedQuery(name = "Product.findAllBlue", query = "SELECT p FROM Product p WHERE p.color = 'blue'"),
+    @NamedQuery(name = "Product.findAllGreen", query = "SELECT p FROM Product p WHERE p.color = 'green'"),
+    @NamedQuery(name = "Product.findAllPink", query = "SELECT p FROM Product p WHERE p.color = 'pink'"),
+    @NamedQuery(name = "Product.findAllWhite", query = "SELECT p FROM Product p WHERE p.color = 'white'"),
+    @NamedQuery(name = "Product.findAllSilver", query = "SELECT p FROM Product p WHERE p.color = 'silver'"),
+    @NamedQuery(name = "Product.findAllBrown", query = "SELECT p FROM Product p WHERE p.color = 'brown'")
+})
 public class Product {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
