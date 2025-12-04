@@ -87,4 +87,19 @@ public class AddToCartFacade {
     public ShoppingCart getCart() {
         return shoppingCartService.getCart();
     }
+
+    /**
+     * Applies the default voucher to the shopping cart.
+     * Only one voucher can be applied at a time.
+     */
+    public void applyVoucher() {
+        shoppingCartService.applyVoucher();
+    }
+
+    /**
+     * Removes the voucher from the shopping cart.
+     */
+    public void removeVoucher() {
+        shoppingCartService.removeVoucher();
+    }
 }

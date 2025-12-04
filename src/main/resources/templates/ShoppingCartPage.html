@@ -38,6 +38,21 @@
             <div>
                 <p>Total Items: <span th:text="${cart.totalQuantity}">0</span></p>
                 <p>Total Price: <span th:text="${roundedTotalPrice}">0.00</span></p>
+                
+                <div th:if="${voucherApplied}">
+                    <p>Voucher Applied: <span th:text="${voucherPercentage}">10</span>%</p>
+                    <p>Discount: <span th:text="${voucherDiscount}">0.00</span></p>
+                    <p>Final Price: <span th:text="${finalPrice}">0.00</span></p>
+                    <form method="get" action="/cart/removevoucher">
+                        <button type="submit">Remove Voucher</button>
+                    </form>
+                </div>
+                
+                <div th:unless="${voucherApplied}">
+                    <form method="get" action="/cart/voucher">
+                        <button type="submit">Apply <span th:text="${voucherPercentage}">10</span>% Voucher</button>
+                    </form>
+                </div>
             </div>
         </section>
     </body>

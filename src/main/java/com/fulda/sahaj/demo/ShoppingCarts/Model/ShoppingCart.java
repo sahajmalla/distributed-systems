@@ -8,6 +8,9 @@ import com.fulda.sahaj.demo.Products.Models.Product;
 
 public class ShoppingCart {
     public Map<Product, Integer> products = new HashMap<>();
+    private boolean voucherApplied = false;
+    private BigDecimal originalTotalPrice = BigDecimal.ZERO;
+    private BigDecimal effectiveTotalPrice = BigDecimal.ZERO;
 
     /**
      * Calculates the total price of all items in the shopping cart.
@@ -42,5 +45,29 @@ public class ShoppingCart {
 
     public void removeProduct(Product product) {
         products.remove(product);
+    }
+
+    public boolean isVoucherApplied() {
+        return voucherApplied;
+    }
+
+    public void setVoucherApplied(boolean voucherApplied) {
+        this.voucherApplied = voucherApplied;
+    }
+
+    public BigDecimal getOriginalTotalPrice() {
+        return originalTotalPrice;
+    }
+
+    public void setOriginalTotalPrice(BigDecimal originalTotalPrice) {
+        this.originalTotalPrice = originalTotalPrice;
+    }
+
+    public BigDecimal getEffectiveTotalPrice() {
+        return effectiveTotalPrice;
+    }
+
+    public void setEffectiveTotalPrice(BigDecimal effectiveTotalPrice) {
+        this.effectiveTotalPrice = effectiveTotalPrice;
     }
 }

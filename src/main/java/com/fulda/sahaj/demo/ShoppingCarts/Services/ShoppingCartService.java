@@ -37,7 +37,10 @@ public class ShoppingCartService {
      */
     public BigDecimal getRoundedTotalPrice() {
         BigDecimal totalPrice = shoppingCart.getTotalPrice();
-        return priceCalculationService.roundPrice(totalPrice);
+        BigDecimal roundedPrice = priceCalculationService.roundPrice(totalPrice);
+        // Update original total price (before voucher)
+        shoppingCart.setOriginalTotalPrice(roundedPrice);
+        return roundedPrice;
     }
 
     public void addProductToCart(Long productId) {
@@ -47,5 +50,70 @@ public class ShoppingCartService {
             .orElseThrow(() -> new RuntimeException("Product with id " + productId + " not found"));
         
         shoppingCart.addProduct(product, 1);
+    }
+
+    /**
+     * Applies the default voucher to the shopping cart and updates prices.
+     * Only one voucher can be applied at a time.
+     */
+    public void applyVoucher() {
+        shoppingCart.setVoucherApplied(true);
+        updatePrices();
+    }
+
+    /**
+     * Removes the voucher from the shopping cart and updates prices.
+     */
+    public void removeVoucher() {
+        shoppingCart.setVoucherApplied(false);
+        updatePrices();
+    }
+
+    /**
+     * Updates the original and effective total prices based on voucher status.
+     */
+    private void updatePrices() {
+        BigDecimal originalPrice = getRoundedTotalPrice();
+        shoppingCart.setOriginalTotalPrice(originalPrice);
+        
+        if (shoppingCart.isVoucherApplied()) {
+            BigDecimal discount = priceCalculationService.applyPercentageVoucher(
+                originalPrice, 
+                PriceCalculationService.DEFAULT_VOUCHER_PERCENTAGE
+            );
+            BigDecimal effectivePrice = priceCalculationService.roundPrice(originalPrice.subtract(discount));
+            shoppingCart.setEffectiveTotalPrice(effectivePrice);
+        } else {
+            shoppingCart.setEffectiveTotalPrice(originalPrice);
+        }
+    }
+
+    /**
+     * Gets the total price after applying voucher discount if voucher is applied.
+     * 
+     * @return the final price after voucher discount (if applicable), rounded to 2 decimal places
+     */
+    public BigDecimal getFinalPrice() {
+        updatePrices();
+        return shoppingCart.getEffectiveTotalPrice();
+    }
+
+    /**
+     * Gets the voucher discount amount if voucher is applied.
+     * 
+     * @return the discount amount rounded to 2 decimal places, or BigDecimal.ZERO if no voucher is applied
+     */
+    public BigDecimal getVoucherDiscount() {
+        if (shoppingCart.isVoucherApplied()) {
+            BigDecimal originalPrice = shoppingCart.getOriginalTotalPrice();
+            if (originalPrice.compareTo(BigDecimal.ZERO) == 0) {
+                originalPrice = getRoundedTotalPrice();
+            }
+            return priceCalculationService.applyPercentageVoucher(
+                originalPrice, 
+                PriceCalculationService.DEFAULT_VOUCHER_PERCENTAGE
+            );
+        }
+        return BigDecimal.ZERO;
     }
 }

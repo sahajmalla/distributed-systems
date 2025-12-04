@@ -28,6 +28,13 @@ import java.util.Currency;
 @Service
 public class PriceCalculationService {
 
+    /**
+     * The default voucher percentage (10%) used for discount calculations.
+     * This constant ensures the voucher value is defined in one place and
+     * can be referenced throughout the application.
+     */
+    public static final BigDecimal DEFAULT_VOUCHER_PERCENTAGE = BigDecimal.valueOf(10);
+
     public enum CurrencyRateToEur {
         USD(BigDecimal.valueOf(1.10)),
         GBP(BigDecimal.valueOf(0.85)),
