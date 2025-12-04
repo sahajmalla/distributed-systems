@@ -4,6 +4,7 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.Currency;
 
 /**
  * Service for price calculation operations.
@@ -26,6 +27,26 @@ import java.math.RoundingMode;
  */
 @Service
 public class PriceCalculationService {
+
+    public enum CurrencyRateToEur {
+        USD(BigDecimal.valueOf(1.10)),
+        GBP(BigDecimal.valueOf(0.85)),
+        JPY(BigDecimal.valueOf(130.00)),
+        CHF(BigDecimal.valueOf(1.05)),
+        CAD(BigDecimal.valueOf(1.40)),
+        AUD(BigDecimal.valueOf(1.50)),
+        NZD(BigDecimal.valueOf(1.60));
+
+        private final BigDecimal rate;
+
+        CurrencyRateToEur(BigDecimal rate) {
+            this.rate = rate;
+        }
+
+        public BigDecimal getRate() {
+            return rate;    
+        }
+    }
 
     /**
      * Rounds a price to 2 decimal places (cents) using HALF_UP rounding mode.
@@ -59,6 +80,20 @@ public class PriceCalculationService {
             throw new NullPointerException("Price cannot be null");
         }
         return price.setScale(2, RoundingMode.HALF_UP);
+    }
+
+    public BigDecimal convertCurrency(BigDecimal amount, Currency fromCurrency, Currency toCurrency) {
+        if (fromCurrency == null || toCurrency == null) {
+            throw new NullPointerException("Currency cannot be null");
+        }
+        return amount.multiply(CurrencyRateToEur.valueOf(fromCurrency.toString()).getRate()).divide(CurrencyRateToEur.valueOf(toCurrency.toString()).getRate());
+    }
+
+    public BigDecimal applyPercentageVoucher(BigDecimal price, BigDecimal voucherPercentage) {
+        if (voucherPercentage == null || voucherPercentage.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("Voucher percentage cannot be null or negative");
+        }
+        return price.multiply(voucherPercentage).divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
     }
 }
 
