@@ -1,17 +1,18 @@
 package com.fulda.sahaj.demo.Products.DTO;
 
 import com.fulda.sahaj.demo.Products.Models.Product;
+import java.math.BigDecimal;
 
 public class ProductDetailDTO {
     private final Long id;
     private final String name;
-    private final float price;
+    private final BigDecimal price;
     private final String size;
     private final String color;
     private final Integer stock;
     private final boolean soldOut;
 
-    public ProductDetailDTO(Long id, String name, float price, String size, String color, Integer stock, boolean soldOut) {
+    public ProductDetailDTO(Long id, String name, BigDecimal price, String size, String color, Integer stock, boolean soldOut) {
         this.id = id;
         this.name = name;
         this.price = price;
@@ -42,7 +43,7 @@ public class ProductDetailDTO {
         return name;
     }
 
-    public float getPrice() {
+    public BigDecimal getPrice() {
         return price;
     }
 

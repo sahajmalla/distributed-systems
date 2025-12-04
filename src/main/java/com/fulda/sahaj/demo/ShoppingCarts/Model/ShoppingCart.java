@@ -1,5 +1,6 @@
 package com.fulda.sahaj.demo.ShoppingCarts.Model;
 
+import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -8,10 +9,20 @@ import com.fulda.sahaj.demo.Products.Models.Product;
 public class ShoppingCart {
     public Map<Product, Integer> products = new HashMap<>();
 
-    public double getTotalPrice() {
+    /**
+     * Calculates the total price of all items in the shopping cart.
+     * Uses BigDecimal for exact precision in monetary calculations.
+     * 
+     * @return the total price as BigDecimal, or BigDecimal.ZERO if cart is empty
+     */
+    public BigDecimal getTotalPrice() {
         return products.entrySet().stream()
-        .mapToDouble(entry -> entry.getKey().getPrice() * entry.getValue())
-        .sum();
+            .map(entry -> {
+                BigDecimal productPrice = entry.getKey().getPrice();
+                BigDecimal quantity = BigDecimal.valueOf(entry.getValue());
+                return productPrice.multiply(quantity);
+            })
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
     public int getTotalQuantity() {
         return products.entrySet().stream()

@@ -9,6 +9,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @RestController
@@ -41,7 +42,7 @@ public class ProductController {
     public String createProductForm(@RequestParam(required = false) Long id, @RequestParam String name, @RequestParam String price, @RequestParam String size, @RequestParam String color) {
         try{
             Long productId = (id != null && id == 0) ? null : id;
-            Product product = new Product(productId, name, Double.parseDouble(price), size, color);
+            Product product = new Product(productId, name, new BigDecimal(price), size, color);
             product = productService.addProduct(product);
             return "Product created successfully";
         } catch (Exception e) {

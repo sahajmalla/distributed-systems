@@ -1,6 +1,7 @@
 package com.fulda.sahaj.demo.Products.Models;
 
 import jakarta.persistence.*;
+import java.math.BigDecimal;
 
 /**
  * Entity class representing a Product in the webshop system.
@@ -14,7 +15,7 @@ import jakarta.persistence.*;
  * <ul>
  *   <li>id - Unique identifier for the product (auto-generated)</li>
  *   <li>name - The name or title of the product</li>
- *   <li>price - The price of the product in Euros (stored as float)</li>
+ *   <li>price - The price of the product in Euros (stored as BigDecimal for exact precision)</li>
  *   <li>size - The size variant of the product (e.g., "S", "M", "L", "XL")</li>
  *   <li>color - The color of the product (e.g., "black", "red", "blue")</li>
  * </ul>
@@ -51,9 +52,10 @@ public class Product {
     
     /**
      * The price of the product in Euros.
-     * Stored as a float value representing the price in the Euro currency.
+     * Stored as a BigDecimal value for exact precision in monetary calculations.
+     * This ensures accurate price representation without floating-point rounding errors.
      */
-    private float price;
+    private BigDecimal price;
     
     /**
      * The size variant of the product.
@@ -81,14 +83,14 @@ public class Product {
      * 
      * @param id the unique identifier for the product (can be null for new products)
      * @param name the name or title of the product
-     * @param price the price of the product in Euros (will be converted to float)
+     * @param price the price of the product in Euros as BigDecimal
      * @param size the size variant of the product
      * @param color the color of the product
      */
-    public Product(Long id, String name, double price, String size, String color) {
+    public Product(Long id, String name, BigDecimal price, String size, String color) {
         this.id = id;
         this.name = name;
-        this.price = (float) price;
+        this.price = price;
         this.size = size;
         this.color = color;
     }
@@ -132,20 +134,20 @@ public class Product {
 
     /**
      * Gets the price of the product in Euros.
-     * The price is stored as a float value representing the price in Euros.
+     * The price is stored as a BigDecimal value for exact precision in monetary calculations.
      * 
-     * @return the product price in Euros
+     * @return the product price in Euros as BigDecimal
      */
-    public float getPrice() {
+    public BigDecimal getPrice() {
         return price;
     }
 
     /**
      * Sets the price of the product in Euros.
      * 
-     * @param price the product price in Euros to set
+     * @param price the product price in Euros as BigDecimal to set
      */
-    public void setPrice(float price) {
+    public void setPrice(BigDecimal price) {
         this.price = price;
     }
     
