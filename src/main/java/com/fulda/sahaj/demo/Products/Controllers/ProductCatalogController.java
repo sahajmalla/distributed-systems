@@ -5,6 +5,9 @@ import com.fulda.sahaj.demo.Products.Facades.ProductCatalogFacade;
 import com.fulda.sahaj.demo.Products.Services.ProductService;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -56,6 +59,35 @@ public class ProductCatalogController {
             model.addAttribute("error", e.getMessage());
             return "ProductCatalogPage";
         }
+    }
+
+    /**
+     * Displays a paginated product catalog page.
+     * Shows 3 products per page by default.
+     * 
+     * @param model the model to populate with data
+     * @param pageable pagination information (default size: 3)
+     * @param color optional color filter
+     * @return the template name for the paginated catalog page
+     */
+    @GetMapping("/catalog-paginated")
+    public String getProductCatalogPaginatedPage(
+        Model model,
+        @PageableDefault(size = 3) Pageable pageable,
+        @RequestParam(value = "color", required = false) String color) {
+        
+        Page<ProductDetailDTO> productsPage;
+        if (color != null && !color.isBlank()) {
+            productsPage = productCatalogFacade.getCatalogProductsByColorPaginated(color, pageable);
+        } else {
+            productsPage = productCatalogFacade.getCatalogProductsPaginated(pageable);
+        }
+        
+        model.addAttribute("productsPage", productsPage);
+        model.addAttribute("products", productsPage.getContent());
+        model.addAttribute("selectedColor", color);
+        
+        return "ProductCatalogPaginatedPage";
     }
 }   
   

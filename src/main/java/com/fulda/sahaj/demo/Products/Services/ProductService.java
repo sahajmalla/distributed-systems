@@ -2,6 +2,8 @@ package com.fulda.sahaj.demo.Products.Services;
 
 import com.fulda.sahaj.demo.Products.Models.Product;
 import com.fulda.sahaj.demo.Products.Repositories.ProductRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.Collections;
@@ -109,5 +111,29 @@ public class ProductService {
 
     public List<Product> getBrownProducts() {
         return repository.fetchAllBrownProducts();
+    }
+
+    /**
+     * Retrieves all products with pagination support.
+     * 
+     * @param pageable the pagination information
+     * @return a Page containing the requested products
+     */
+    public Page<Product> getAllPaginated(Pageable pageable) {
+        return repository.findAll(pageable);
+    }
+
+    /**
+     * Retrieves products filtered by color with pagination support.
+     * 
+     * @param color the color to filter by (case-insensitive)
+     * @param pageable the pagination information
+     * @return a Page containing the filtered products
+     */
+    public Page<Product> getProductsByColorPaginated(String color, Pageable pageable) {
+        if (color == null || color.isBlank()) {
+            return repository.findAll(pageable);
+        }
+        return repository.findByColor(color.toLowerCase(), pageable);
     }
 }

@@ -1,6 +1,8 @@
 package com.fulda.sahaj.demo.Products.Repositories;
 
 import com.fulda.sahaj.demo.Products.Models.Product;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -39,5 +41,9 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     // Generic method using @NamedQuery with parameter
     @Query(name = "Product.findByColor")
     List<Product> findByColor(@Param("color") String color);
+    
+    // Paginated method for color filtering
+    @Query(name = "Product.findByColor")
+    Page<Product> findByColor(@Param("color") String color, Pageable pageable);
 }
 

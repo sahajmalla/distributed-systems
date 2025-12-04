@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <title>Product Catalog - Paginated</title>
+        <style>
+            body {
+                font-family: Arial, sans-serif;
+                margin: 20px;
+            }
+            .pagination {
+                margin: 20px 0;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+            .pagination-button {
+                padding: 10px 20px;
+                background-color: #007bff;
+                color: white;
+                text-decoration: none;
+                border-radius: 4px;
+                border: none;
+                cursor: pointer;
+            }
+            .pagination-button:hover:not(.disabled) {
+                background-color: #0056b3;
+            }
+            .pagination-button.disabled {
+                background-color: #ccc;
+                cursor: not-allowed;
+                pointer-events: none;
+            }
+            .page-info {
+                font-weight: bold;
+            }
+            .color-filter {
+                margin: 20px 0;
+            }
+            .color-filter a {
+                margin: 5px;
+                padding: 8px 15px;
+                text-decoration: none;
+                border: 1px solid #ccc;
+                border-radius: 4px;
+                display: inline-block;
+            }
+            .product-list {
+                list-style: none;
+                padding: 0;
+            }
+            .product-list li {
+                border: 1px solid #ddd;
+                margin: 10px 0;
+                padding: 15px;
+                border-radius: 4px;
+            }
+        </style>
+    </head>
+    <body>
+        <a href="/dashboard/dashboard.html">Back to Dashboard</a>
+        <h1>Product Catalog - Paginated</h1>
+        
+        <div class="color-filter">
+            <h3>Filter by Color:</h3>
+            <a th:href="@{/catalog-paginated}" 
+               style="background-color: #f0f0f0; color: #000;">All</a>
+            <a th:href="@{/catalog-paginated(color='black')}" 
+               style="background-color: #000; color: white;">Black</a>
+            <a th:href="@{/catalog-paginated(color='red')}" 
+               style="background-color: #ff0000; color: white;">Red</a>
+            <a th:href="@{/catalog-paginated(color='blue')}" 
+               style="background-color: #0000ff; color: white;">Blue</a>
+            <a th:href="@{/catalog-paginated(color='green')}" 
+               style="background-color: #008000; color: white;">Green</a>
+            <a th:href="@{/catalog-paginated(color='pink')}" 
+               style="background-color: #ffc0cb; color: #000;">Pink</a>
+            <a th:href="@{/catalog-paginated(color='white')}" 
+               style="background-color: #fff; color: #000; border: 1px solid #ccc;">White</a>
+            <a th:href="@{/catalog-paginated(color='silver')}" 
+               style="background-color: #c0c0c0; color: #000;">Silver</a>
+            <a th:href="@{/catalog-paginated(color='brown')}" 
+               style="background-color: #8b4513; color: white;">Brown</a>
+        </div>
+        
+        <div th:if="${selectedColor != null and !selectedColor.empty}">
+            <p><strong>Filtered by: <span th:text="${selectedColor}"></span></strong></p>
+        </div>
+        
+        <div th:if="${productsPage != null and !productsPage.empty}">
+            <div class="page-info">
+                <p>Page <span th:text="${productsPage.number + 1}"></span> of <span th:text="${productsPage.totalPages}"></span></p>
+                <p>Showing <span th:text="${productsPage.numberOfElements}"></span> of <span th:text="${productsPage.totalElements}"></span> products</p>
+            </div>
+            
+            <ul class="product-list">
+                <li th:each="product : ${products}">
+                    <p><strong th:text="${product.name}"></strong></p>
+                    <p>
+                        <span>Stock: </span>
+                        <span th:text="${product.stock}"></span>
+                        <span th:if="${product.soldOut}" style="color:red;">(Sold out)</span>
+                    </p>
+                    <a th:href="@{/mvc/products/{id}(id=${product.id})}">View Details</a>
+                </li>
+            </ul>
+            
+            <div class="pagination">
+                <!-- Previous Button -->
+                <th:block th:if="${productsPage.hasPrevious()}">
+                    <a th:if="${selectedColor != null and !selectedColor.empty}" 
+                       th:href="@{/catalog-paginated(page=${productsPage.number - 1}, size=${productsPage.size}, color=${selectedColor})}"
+                       class="pagination-button">Previous</a>
+                    <a th:unless="${selectedColor != null and !selectedColor.empty}" 
+                       th:href="@{/catalog-paginated(page=${productsPage.number - 1}, size=${productsPage.size})}"
+                       class="pagination-button">Previous</a>
+                </th:block>
+                <span th:unless="${productsPage.hasPrevious()}" 
+                      class="pagination-button disabled">Previous</span>
+                
+                <!-- Next Button -->
+                <th:block th:if="${productsPage.hasNext()}">
+                    <a th:if="${selectedColor != null and !selectedColor.empty}" 
+                       th:href="@{/catalog-paginated(page=${productsPage.number + 1}, size=${productsPage.size}, color=${selectedColor})}"
+                       class="pagination-button">Next</a>
+                    <a th:unless="${selectedColor != null and !selectedColor.empty}" 
+                       th:href="@{/catalog-paginated(page=${productsPage.number + 1}, size=${productsPage.size})}"
+                       class="pagination-button">Next</a>
+                </th:block>
+                <span th:unless="${productsPage.hasNext()}" 
+                      class="pagination-button disabled">Next</span>
+            </div>
+        </div>
+        
+        <div th:if="${productsPage == null or productsPage.empty}">
+            <p>No products found</p>
+        </div>
+    </body>
+</html>
+
