@@ -20,6 +20,7 @@ public class ShoppingCartService {
         this.productService = productService;
         this.priceCalculationService = priceCalculationService;
         this.shoppingCart = new ShoppingCart();
+        this.shoppingCart.setCurrency(priceCalculationService.getDefaultCurrency());
     }
     
     public ShoppingCart getCart() {
@@ -79,7 +80,7 @@ public class ShoppingCartService {
         if (shoppingCart.isVoucherApplied()) {
             BigDecimal discount = priceCalculationService.applyPercentageVoucher(
                 originalPrice, 
-                PriceCalculationService.DEFAULT_VOUCHER_PERCENTAGE
+                priceCalculationService.getVoucherPercentage()
             );
             BigDecimal effectivePrice = priceCalculationService.roundPrice(originalPrice.subtract(discount));
             shoppingCart.setEffectiveTotalPrice(effectivePrice);
@@ -111,9 +112,73 @@ public class ShoppingCartService {
             }
             return priceCalculationService.applyPercentageVoucher(
                 originalPrice, 
-                PriceCalculationService.DEFAULT_VOUCHER_PERCENTAGE
+                priceCalculationService.getVoucherPercentage()
             );
         }
         return BigDecimal.ZERO;
+    }
+
+    /**
+     * Gets the total price converted to the specified currency using PriceCalculationService.
+     * The base price is always calculated in the default currency (EUR) and then converted.
+     * 
+     * @param displayCurrency the currency to display (e.g., "EUR", "USD")
+     * @return the converted price rounded to 2 decimal places, or base price if displayCurrency is default
+     */
+    public BigDecimal getConvertedTotalPrice(String displayCurrency) {
+        BigDecimal basePrice = getRoundedTotalPrice();
+        
+        if (displayCurrency.equals(priceCalculationService.getDefaultCurrency())) {
+            return basePrice;
+        }
+        
+        PriceCalculationService.CurrencyRateToEur targetRate = PriceCalculationService.CurrencyRateToEur.valueOf(displayCurrency);
+        BigDecimal convertedPrice = basePrice.multiply(targetRate.getRate());
+        return priceCalculationService.roundPrice(convertedPrice);
+    }
+
+    /**
+     * Gets the final price (after voucher) converted to the specified currency.
+     * 
+     * @param displayCurrency the currency to display (e.g., "EUR", "USD")
+     * @return the converted final price rounded to 2 decimal places
+     */
+    public BigDecimal getConvertedFinalPrice(String displayCurrency) {
+        BigDecimal baseFinalPrice = getFinalPrice();
+        
+        if (displayCurrency.equals(priceCalculationService.getDefaultCurrency())) {
+            return baseFinalPrice;
+        }
+        
+        PriceCalculationService.CurrencyRateToEur targetRate = PriceCalculationService.CurrencyRateToEur.valueOf(displayCurrency);
+        BigDecimal convertedPrice = baseFinalPrice.multiply(targetRate.getRate());
+        return priceCalculationService.roundPrice(convertedPrice);
+    }
+
+    /**
+     * Gets the voucher discount converted to the specified currency.
+     * 
+     * @param displayCurrency the currency to display (e.g., "EUR", "USD")
+     * @return the converted discount rounded to 2 decimal places
+     */
+    public BigDecimal getConvertedVoucherDiscount(String displayCurrency) {
+        BigDecimal baseDiscount = getVoucherDiscount();
+        
+        if (displayCurrency.equals(priceCalculationService.getDefaultCurrency())) {
+            return baseDiscount;
+        }
+        
+        PriceCalculationService.CurrencyRateToEur targetRate = PriceCalculationService.CurrencyRateToEur.valueOf(displayCurrency);
+        BigDecimal convertedDiscount = baseDiscount.multiply(targetRate.getRate());
+        return priceCalculationService.roundPrice(convertedDiscount);
+    }
+
+    /**
+     * Changes the currency of the shopping cart.
+     * 
+     * @param currency the new currency code (e.g., "EUR", "USD")
+     */
+    public void changeCurrency(String currency) {
+        shoppingCart.setCurrency(currency);
     }
 }

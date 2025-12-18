@@ -37,12 +37,28 @@
 
             <div>
                 <p>Total Items: <span th:text="${cart.totalQuantity}">0</span></p>
-                <p>Total Price: <span th:text="${roundedTotalPrice}">0.00</span></p>
+                <p>Total Price: <span th:text="${roundedTotalPrice}">0.00</span> <span th:text="${currency}">EUR</span></p>
+                <p>Prices are displayed in: <span th:text="${currency}">EUR</span></p>
+                
+                <div>
+                    <p>Convert to: 
+                        <span th:if="${currency == 'EUR'}">
+                            <form method="get" action="/cart/dollar" style="display: inline;">
+                                <button type="submit">USD</button>
+                            </form>
+                        </span>
+                        <span th:if="${currency == 'USD'}">
+                            <form method="get" action="/cart/eur" style="display: inline;">
+                                <button type="submit">EUR</button>
+                            </form>
+                        </span>
+                    </p>
+                </div>
                 
                 <div th:if="${voucherApplied}">
                     <p>Voucher Applied: <span th:text="${voucherPercentage}">10</span>%</p>
-                    <p>Discount: <span th:text="${voucherDiscount}">0.00</span></p>
-                    <p>Final Price: <span th:text="${finalPrice}">0.00</span></p>
+                    <p>Discount: <span th:text="${voucherDiscount}">0.00</span> <span th:text="${currency}">EUR</span></p>
+                    <p>Final Price: <span th:text="${finalPrice}">0.00</span> <span th:text="${currency}">EUR</span></p>
                     <form method="get" action="/cart/removevoucher">
                         <button type="submit">Remove Voucher</button>
                     </form>

@@ -11,6 +11,7 @@ public class ShoppingCart {
     private boolean voucherApplied = false;
     private BigDecimal originalTotalPrice = BigDecimal.ZERO;
     private BigDecimal effectiveTotalPrice = BigDecimal.ZERO;
+    private String currency;
 
     /**
      * Calculates the total price of all items in the shopping cart.
@@ -69,5 +70,13 @@ public class ShoppingCart {
 
     public void setEffectiveTotalPrice(BigDecimal effectiveTotalPrice) {
         this.effectiveTotalPrice = effectiveTotalPrice;
+    }
+
+    public String getCurrency() {
+        return currency;
+    }
+
+    public void setCurrency(String currency) {
+        this.currency = currency;
     }
 }

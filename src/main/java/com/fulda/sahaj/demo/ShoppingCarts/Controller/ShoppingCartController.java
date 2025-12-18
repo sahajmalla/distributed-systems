@@ -13,10 +13,12 @@ import com.fulda.sahaj.demo.ShoppingCarts.Services.ShoppingCartService;
 public class ShoppingCartController {
     private final AddToCartFacade addToCartFacade;
     private final ShoppingCartService shoppingCartService;
+    private final PriceCalculationService priceCalculationService;
 
-    public ShoppingCartController(AddToCartFacade addToCartFacade, ShoppingCartService shoppingCartService) {
+    public ShoppingCartController(AddToCartFacade addToCartFacade, ShoppingCartService shoppingCartService, PriceCalculationService priceCalculationService) {
         this.addToCartFacade = addToCartFacade;
         this.shoppingCartService = shoppingCartService;
+        this.priceCalculationService = priceCalculationService;
     }
 
     @GetMapping("/cart")
@@ -25,12 +27,19 @@ public class ShoppingCartController {
         shoppingCartService.getRoundedTotalPrice();
         shoppingCartService.getFinalPrice();
         
+        String currentCurrency = addToCartFacade.getCart().getCurrency();
+        
         model.addAttribute("cart", addToCartFacade.getCart());
-        model.addAttribute("roundedTotalPrice", shoppingCartService.getRoundedTotalPrice());
-        model.addAttribute("finalPrice", shoppingCartService.getFinalPrice());
-        model.addAttribute("voucherDiscount", shoppingCartService.getVoucherDiscount());
-        model.addAttribute("voucherPercentage", PriceCalculationService.DEFAULT_VOUCHER_PERCENTAGE);
+        model.addAttribute("roundedTotalPrice", shoppingCartService.getConvertedTotalPrice(currentCurrency));
+        model.addAttribute("finalPrice", shoppingCartService.getConvertedFinalPrice(currentCurrency));
+        model.addAttribute("voucherDiscount", shoppingCartService.getConvertedVoucherDiscount(currentCurrency));
+        model.addAttribute("voucherPercentage", priceCalculationService.getVoucherPercentage());
         model.addAttribute("voucherApplied", addToCartFacade.getCart().isVoucherApplied());
+        model.addAttribute("currency", currentCurrency);
+        
+        String otherCurrency = "EUR".equals(currentCurrency) ? "USD" : "EUR";
+        model.addAttribute("otherCurrency", otherCurrency);
+        
         return "ShoppingCartPage";
     }
 
@@ -49,6 +58,18 @@ public class ShoppingCartController {
     @GetMapping("/cart/removevoucher")
     public String removeVoucher() {
         addToCartFacade.removeVoucher();
+        return "redirect:/cart";
+    }
+
+    @GetMapping("/cart/eur")
+    public String convertToEur() {
+        shoppingCartService.changeCurrency("EUR");
+        return "redirect:/cart";
+    }
+
+    @GetMapping("/cart/dollar")
+    public String convertToDollar() {
+        shoppingCartService.changeCurrency("USD");
         return "redirect:/cart";
     }
 }

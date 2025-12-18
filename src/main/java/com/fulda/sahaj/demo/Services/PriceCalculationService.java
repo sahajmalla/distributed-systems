@@ -1,5 +1,6 @@
 package com.fulda.sahaj.demo.Services;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -28,12 +29,23 @@ import java.util.Currency;
 @Service
 public class PriceCalculationService {
 
-    /**
-     * The default voucher percentage (10%) used for discount calculations.
-     * This constant ensures the voucher value is defined in one place and
-     * can be referenced throughout the application.
-     */
-    public static final BigDecimal DEFAULT_VOUCHER_PERCENTAGE = BigDecimal.valueOf(10);
+    private final String defaultCurrency;
+    private final BigDecimal voucherPercentage;
+
+    public PriceCalculationService(
+            @Value("${app.currency.default}") String defaultCurrency,
+            @Value("${app.discount.percentage:10}") BigDecimal voucherPercentage) {
+        this.defaultCurrency = defaultCurrency;
+        this.voucherPercentage = voucherPercentage;
+    }
+
+    public String getDefaultCurrency() {
+        return defaultCurrency;
+    }
+
+    public BigDecimal getVoucherPercentage() {
+        return voucherPercentage;
+    }
 
     public enum CurrencyRateToEur {
         USD(BigDecimal.valueOf(1.10)),
@@ -55,33 +67,6 @@ public class PriceCalculationService {
         }
     }
 
-    /**
-     * Rounds a price to 2 decimal places (cents) using HALF_UP rounding mode.
-     * 
-     * <p>This method ensures that all prices in the webshop are consistently
-     * rounded to cents. The HALF_UP rounding mode means that values at exactly
-     * 0.5 or above are rounded up, while values below 0.5 are rounded down.
-     * 
-     * <p><strong>Examples:</strong>
-     * <ul>
-     *   <li>19.995 → 20.00 (rounds up)</li>
-     *   <li>19.994 → 19.99 (rounds down)</li>
-     *   <li>19.9950 → 20.00 (rounds up)</li>
-     *   <li>10.001 → 10.00 (rounds down)</li>
-     * </ul>
-     * 
-     * <p>This method is intended to be used for:
-     * <ul>
-     *   <li>Rounding shopping cart totals</li>
-     *   <li>Rounding prices after currency conversion</li>
-     *   <li>Rounding prices after voucher/discount application</li>
-     *   <li>Any other price calculations that require consistent rounding</li>
-     * </ul>
-     * 
-     * @param price the price to round, must not be null
-     * @return the rounded price with exactly 2 decimal places
-     * @throws NullPointerException if price is null
-     */
     public BigDecimal roundPrice(BigDecimal price) {
         if (price == null) {
             throw new NullPointerException("Price cannot be null");
