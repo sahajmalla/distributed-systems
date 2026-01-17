@@ -121,56 +121,44 @@ public class ShoppingCartService {
     /**
      * Gets the total price converted to the specified currency using PriceCalculationService.
      * The base price is always calculated in the default currency (EUR) and then converted.
+     * This ensures consistent conversion and avoids rounding errors on multiple conversions.
      * 
      * @param displayCurrency the currency to display (e.g., "EUR", "USD")
      * @return the converted price rounded to 2 decimal places, or base price if displayCurrency is default
      */
     public BigDecimal getConvertedTotalPrice(String displayCurrency) {
         BigDecimal basePrice = getRoundedTotalPrice();
-        
-        if (displayCurrency.equals(priceCalculationService.getDefaultCurrency())) {
-            return basePrice;
-        }
-        
-        PriceCalculationService.CurrencyRateToEur targetRate = PriceCalculationService.CurrencyRateToEur.valueOf(displayCurrency);
-        BigDecimal convertedPrice = basePrice.multiply(targetRate.getRate());
-        return priceCalculationService.roundPrice(convertedPrice);
+        PriceCalculationService.Currency fromCurrency = PriceCalculationService.Currency.valueOf(priceCalculationService.getDefaultCurrency());
+        PriceCalculationService.Currency toCurrency = PriceCalculationService.Currency.valueOf(displayCurrency);
+        return priceCalculationService.convertCurrency(basePrice, fromCurrency, toCurrency);
     }
 
     /**
      * Gets the final price (after voucher) converted to the specified currency.
+     * Always converts from the base currency to avoid rounding errors.
      * 
      * @param displayCurrency the currency to display (e.g., "EUR", "USD")
      * @return the converted final price rounded to 2 decimal places
      */
     public BigDecimal getConvertedFinalPrice(String displayCurrency) {
         BigDecimal baseFinalPrice = getFinalPrice();
-        
-        if (displayCurrency.equals(priceCalculationService.getDefaultCurrency())) {
-            return baseFinalPrice;
-        }
-        
-        PriceCalculationService.CurrencyRateToEur targetRate = PriceCalculationService.CurrencyRateToEur.valueOf(displayCurrency);
-        BigDecimal convertedPrice = baseFinalPrice.multiply(targetRate.getRate());
-        return priceCalculationService.roundPrice(convertedPrice);
+        PriceCalculationService.Currency fromCurrency = PriceCalculationService.Currency.valueOf(priceCalculationService.getDefaultCurrency());
+        PriceCalculationService.Currency toCurrency = PriceCalculationService.Currency.valueOf(displayCurrency);
+        return priceCalculationService.convertCurrency(baseFinalPrice, fromCurrency, toCurrency);
     }
 
     /**
      * Gets the voucher discount converted to the specified currency.
+     * Always converts from the base currency to avoid rounding errors.
      * 
      * @param displayCurrency the currency to display (e.g., "EUR", "USD")
      * @return the converted discount rounded to 2 decimal places
      */
     public BigDecimal getConvertedVoucherDiscount(String displayCurrency) {
         BigDecimal baseDiscount = getVoucherDiscount();
-        
-        if (displayCurrency.equals(priceCalculationService.getDefaultCurrency())) {
-            return baseDiscount;
-        }
-        
-        PriceCalculationService.CurrencyRateToEur targetRate = PriceCalculationService.CurrencyRateToEur.valueOf(displayCurrency);
-        BigDecimal convertedDiscount = baseDiscount.multiply(targetRate.getRate());
-        return priceCalculationService.roundPrice(convertedDiscount);
+        PriceCalculationService.Currency fromCurrency = PriceCalculationService.Currency.valueOf(priceCalculationService.getDefaultCurrency());
+        PriceCalculationService.Currency toCurrency = PriceCalculationService.Currency.valueOf(displayCurrency);
+        return priceCalculationService.convertCurrency(baseDiscount, fromCurrency, toCurrency);
     }
 
     /**

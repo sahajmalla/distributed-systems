@@ -5,7 +5,6 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.util.Currency;
 
 /**
  * Service for price calculation operations.
@@ -47,23 +46,23 @@ public class PriceCalculationService {
         return voucherPercentage;
     }
 
-    public enum CurrencyRateToEur {
-        USD(BigDecimal.valueOf(1.10)),
-        GBP(BigDecimal.valueOf(0.85)),
-        JPY(BigDecimal.valueOf(130.00)),
-        CHF(BigDecimal.valueOf(1.05)),
-        CAD(BigDecimal.valueOf(1.40)),
-        AUD(BigDecimal.valueOf(1.50)),
-        NZD(BigDecimal.valueOf(1.60));
+    /**
+     * Enum representing supported currencies with their conversion rates to EUR.
+     * Rates represent how many units of the currency equal 1 EUR.
+     * Example: USD(1.10) means 1 EUR = 1.10 USD
+     */
+    public enum Currency {
+        EUR(BigDecimal.ONE),
+        USD(BigDecimal.valueOf(1.10));
 
-        private final BigDecimal rate;
+        private final BigDecimal rateToEur;
 
-        CurrencyRateToEur(BigDecimal rate) {
-            this.rate = rate;
+        Currency(BigDecimal rateToEur) {
+            this.rateToEur = rateToEur;
         }
 
-        public BigDecimal getRate() {
-            return rate;    
+        public BigDecimal getRateToEur() {
+            return rateToEur;
         }
     }
 
@@ -74,18 +73,68 @@ public class PriceCalculationService {
         return price.setScale(2, RoundingMode.HALF_UP);
     }
 
+    /**
+     * Converts an amount from one currency to another.
+     * All conversions go through EUR as the base currency to avoid rounding errors
+     * when converting multiple times.
+     * 
+     * @param amount the amount to convert
+     * @param fromCurrency the source currency
+     * @param toCurrency the target currency
+     * @return the converted amount rounded to 2 decimal places
+     */
     public BigDecimal convertCurrency(BigDecimal amount, Currency fromCurrency, Currency toCurrency) {
+        if (amount == null) {
+            throw new NullPointerException("Amount cannot be null");
+        }
         if (fromCurrency == null || toCurrency == null) {
             throw new NullPointerException("Currency cannot be null");
         }
-        return amount.multiply(CurrencyRateToEur.valueOf(fromCurrency.toString()).getRate()).divide(CurrencyRateToEur.valueOf(toCurrency.toString()).getRate());
+        
+        // If same currency, return rounded amount
+        if (fromCurrency == toCurrency) {
+            return roundPrice(amount);
+        }
+        
+        // Convert to EUR first, then to target currency
+        // This ensures consistent conversion and avoids rounding errors on multiple conversions
+        BigDecimal amountInEur;
+        if (fromCurrency == Currency.EUR) {
+            amountInEur = amount;
+        } else {
+            // Convert from source currency to EUR: divide by rate (e.g., USD to EUR: divide by 1.10)
+            amountInEur = amount.divide(fromCurrency.getRateToEur(), 10, RoundingMode.HALF_UP);
+        }
+        
+        BigDecimal convertedAmount;
+        if (toCurrency == Currency.EUR) {
+            convertedAmount = amountInEur;
+        } else {
+            // Convert from EUR to target currency: multiply by rate (e.g., EUR to USD: multiply by 1.10)
+            convertedAmount = amountInEur.multiply(toCurrency.getRateToEur());
+        }
+        
+        // Round after conversion
+        return roundPrice(convertedAmount);
     }
 
+    /**
+     * Applies a percentage voucher discount to a price.
+     * The discount is calculated and then rounded to 2 decimal places.
+     * 
+     * @param price the original price
+     * @param voucherPercentage the voucher percentage (e.g., 10 for 10%)
+     * @return the discount amount rounded to 2 decimal places
+     */
     public BigDecimal applyPercentageVoucher(BigDecimal price, BigDecimal voucherPercentage) {
+        if (price == null) {
+            throw new NullPointerException("Price cannot be null");
+        }
         if (voucherPercentage == null || voucherPercentage.compareTo(BigDecimal.ZERO) <= 0) {
             throw new IllegalArgumentException("Voucher percentage cannot be null or negative");
         }
-        return price.multiply(voucherPercentage).divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
+        BigDecimal discount = price.multiply(voucherPercentage).divide(BigDecimal.valueOf(100), 10, RoundingMode.HALF_UP);
+        return roundPrice(discount);
     }
 }
 
