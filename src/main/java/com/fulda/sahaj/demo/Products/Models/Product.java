@@ -20,7 +20,7 @@ import java.math.BigDecimal;
  *   <li>color - The color of the product (e.g., "black", "red", "blue")</li>
  * </ul>
  * 
- * @author Generated
+ * @author Sahaj Bikram Malla
  * @since 1.0
  */
 @Entity

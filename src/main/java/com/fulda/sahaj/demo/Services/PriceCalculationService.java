@@ -22,7 +22,7 @@ import java.math.RoundingMode;
  *   <li>Example: 19.995 rounds to 20.00, 19.994 rounds to 19.99</li>
  * </ul>
  * 
- * @author Generated
+ * @author Sahaj Bikram Malla
  * @since 1.0
  */
 @Service

@@ -56,4 +56,30 @@ public class UserService {
         users.add(user);
         return user;
     }
+
+    /**
+     * Gets the current user ID.
+     * For now, returns a hardcoded user ID.
+     * 
+     * @return the user ID as a String
+     */
+    public String getUserId() {
+        return "1"; // Hardcoded user ID for now
+    }
+
+    // Circular dependency demonstration - COMMENTED OUT
+    // @Autowired
+    // private OrderService orderService;
+    //
+    // /**
+    //  * Gets the most recent order for the current user.
+    //  * 
+    //  * This method creates a circular dependency with OrderService.
+    //  * 
+    //  * @return the most recent Order for the current user
+    //  */
+    // public Order getRecentOrderForUser() {
+    //     String userId = getUserId();
+    //     return orderService.getRecentOrderForUser(userId);
+    // }
 }

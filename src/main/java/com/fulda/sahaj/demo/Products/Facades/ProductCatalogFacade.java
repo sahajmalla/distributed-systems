@@ -33,7 +33,7 @@ import java.util.Objects;
  *   <li>Methods to retrieve product details by ID with stock information</li>
  * </ul>
  * 
- * @author Generated
+ * @author Sahaj Bikram Malla
  * @since 1.0
  */
 @Service

@@ -28,7 +28,7 @@ import java.util.Objects;
  *   <li>Methods to retrieve raw Product entities by ID</li>
  * </ul>
  * 
- * @author Generated
+ * @author Sahaj Bikram Malla
  * @since 1.0
  */
 @Service

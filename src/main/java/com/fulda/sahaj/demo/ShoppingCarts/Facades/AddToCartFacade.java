@@ -26,7 +26,7 @@ import com.fulda.sahaj.demo.ShoppingCarts.Services.ShoppingCartService;
  *   <li>Methods to retrieve the current shopping cart state</li>
  * </ul>
  * 
- * @author Generated
+ * @author Sahaj Bikram Malla
  * @since 1.0
  */
 @Service

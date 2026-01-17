@@ -1,6 +1,9 @@
-<html>
+<html xmlns:th="http://www.thymeleaf.org">
     <head>
         <title>Product Detail</title>
+        <!-- SockJS and STOMP client libraries -->
+        <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/stompjs@2/lib/stomp.min.js"></script>
     </head>
     <body>
         <h1>Product Detail</h1>
@@ -18,8 +21,168 @@
                         <span th:if="${product.soldOut}" style="color:red;">(Sold out)</span>
                     </p>
                     <a th:unless="${product.soldOut}" th:href="@{/cart-add/{id}(id=${product.id})}">Add to Cart</a>
+                    
+                    <section>
+                        <h2>Write a Review</h2>
+                        <form class="reviewForm" method="POST" th:action="@{/reviews}">
+                            <div>
+                                <label th:attr="for='userName-' + ${product.id}">Username:</label>
+                                <input type="text" class="userNameInput" th:id="'userName-' + ${product.id}" name="userName" required>
+                            </div>
+                            <div>
+                                <label th:attr="for='reviewText-' + ${product.id}">Review:</label>
+                                <textarea class="reviewTextInput" th:id="'reviewText-' + ${product.id}" name="reviewText" rows="4" cols="50" required></textarea>
+                            </div>
+                            <input type="hidden" class="productIdInput" name="productId" th:value="${product.id}">
+                            <input type="hidden" class="productNameInput" name="productName" th:value="${product.name}">
+                            <button type="submit">Submit Review</button>
+                        </form>
+                    </section>
                 </li>
             </ul>
         </div>
+        
+        <section>
+            <h2>Reviews</h2>
+            <div id="reviewsContainer">
+                <!-- Reviews will be dynamically added here via WebSocket -->
+            </div>
+        </section>
+        
+        <section th:if="${review != null}">
+            <h2>Server-Side Review (Legacy)</h2>
+            <div>
+                <p><strong>Product:</strong> <span th:text="${review.productName}"></span></p>
+                <p><strong>User:</strong> <span th:text="${review.userName}"></span></p>
+                <p><strong>Date:</strong> <span th:text="${#temporals.format(review.date, 'yyyy-MM-dd HH:mm:ss')}"></span></p>
+                <p><strong>Review:</strong></p>
+                <p th:text="${review.reviewText}"></p>
+            </div>
+        </section>
+
+        <script>
+            // WebSocket and STOMP client setup
+            let stompClient = null;
+            
+            // Connect to WebSocket when page loads
+            window.onload = function() {
+                connect();
+            };
+            
+            function connect() {
+                const socket = new SockJS('/review-websocket');
+                stompClient = Stomp.over(socket);
+                
+                // Disable debug logging (set to true for debugging)
+                stompClient.debug = function(str) {
+                    // Uncomment for debugging: console.log(str);
+                };
+                
+                stompClient.connect({}, function(frame) {
+                    console.log('Connected: ' + frame);
+                    
+                    // Subscribe to /topic/reviews to receive review updates
+                    stompClient.subscribe('/topic/reviews', function(reviewMessage) {
+                        try {
+                            const review = JSON.parse(reviewMessage.body);
+                            console.log('Received review:', review);
+                            displayReview(review);
+                        } catch (error) {
+                            console.error('Error parsing review message:', error);
+                            console.log('Raw message:', reviewMessage.body);
+                        }
+                    });
+                }, function(error) {
+                    console.error('WebSocket connection error:', error);
+                });
+            }
+            
+            function displayReview(review) {
+                const reviewsContainer = document.getElementById('reviewsContainer');
+                
+                // Create review element
+                const reviewDiv = document.createElement('div');
+                reviewDiv.style.border = '1px solid #ccc';
+                reviewDiv.style.padding = '10px';
+                reviewDiv.style.margin = '10px 0';
+                reviewDiv.style.backgroundColor = '#f9f9f9';
+                
+                // Format date (review.date comes as ISO string from server)
+                let dateStr = '';
+                if (review.date) {
+                    try {
+                        const date = new Date(review.date);
+                        // Format as yyyy-MM-dd HH:mm:ss
+                        const year = date.getFullYear();
+                        const month = String(date.getMonth() + 1).padStart(2, '0');
+                        const day = String(date.getDate()).padStart(2, '0');
+                        const hours = String(date.getHours()).padStart(2, '0');
+                        const minutes = String(date.getMinutes()).padStart(2, '0');
+                        const seconds = String(date.getSeconds()).padStart(2, '0');
+                        dateStr = `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+                    } catch (e) {
+                        dateStr = review.date;
+                    }
+                }
+                
+                reviewDiv.innerHTML = `
+                    <p><strong>Product:</strong> <span>${escapeHtml(review.productName || '')}</span></p>
+                    <p><strong>User:</strong> <span>${escapeHtml(review.userName || '')}</span></p>
+                    <p><strong>Date:</strong> <span>${dateStr}</span></p>
+                    <p><strong>Review:</strong></p>
+                    <p>${escapeHtml(review.reviewText || '')}</p>
+                `;
+                
+                // Add to container (prepend to show newest first)
+                reviewsContainer.insertBefore(reviewDiv, reviewsContainer.firstChild);
+            }
+            
+            function escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+            
+            // Handle form submission for all review forms
+            document.querySelectorAll('.reviewForm').forEach(function(form) {
+                form.addEventListener('submit', function(event) {
+                    event.preventDefault(); // Prevent default form submission
+                    
+                    // Get form values from the current form
+                    const formData = new FormData(this);
+                    const userName = formData.get('userName');
+                    const reviewText = formData.get('reviewText');
+                    const productId = formData.get('productId');
+                    const productName = formData.get('productName');
+                    
+                    // Validate form
+                    if (!userName || !reviewText) {
+                        alert('Please fill in all fields');
+                        return;
+                    }
+                    
+                    // Create JSON object matching Review Java model
+                    const review = {
+                        productId: parseInt(productId),
+                        productName: productName,
+                        userName: userName,
+                        reviewText: reviewText
+                        // date will be set by server
+                    };
+                    
+                    // Send via STOMP
+                    if (stompClient && stompClient.connected) {
+                        stompClient.send('/shop/review', {}, JSON.stringify(review));
+                        console.log('Review sent via WebSocket:', review);
+                        
+                        // Reset form after submission
+                        this.reset();
+                    } else {
+                        console.error('STOMP client not connected');
+                        alert('WebSocket connection not available. Please refresh the page.');
+                    }
+                });
+            });
+        </script>
     </body>
 </html>

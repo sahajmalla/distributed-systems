@@ -69,6 +69,13 @@
                         <button type="submit">Apply <span th:text="${voucherPercentage}">10</span>% Voucher</button>
                     </form>
                 </div>
+                
+                <div>
+                    <form method="POST" action="/checkout">
+                        <input type="hidden" name="totalPrice" th:value="${finalPrice}">
+                        <button type="submit">Pay Now</button>
+                    </form>
+                </div>
             </div>
         </section>
     </body>

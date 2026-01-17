@@ -1,0 +1,27 @@
+<html xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <title>Order Success</title>
+    </head>
+    <body>
+        <header>
+            <nav>
+                <a href="/mvc/products">Catalog</a> |
+                <a href="/cart">Cart</a>
+            </nav>
+        </header>
+
+        <h1>Order Successfully Placed!</h1>
+
+        <section th:if="${order != null}">
+            <div>
+                <p><strong>Order Details:</strong></p>
+                <p>Total Price: <span th:text="${order.totalPrice}">0.00</span></p>
+                <p>User ID: <span th:text="${order.userId}">-</span></p>
+            </div>
+        </section>
+
+        <div>
+            <a href="/mvc/products">Continue Shopping</a>
+        </div>
+    </body>
+</html>
