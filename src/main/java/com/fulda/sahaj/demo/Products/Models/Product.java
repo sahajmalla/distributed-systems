@@ -26,6 +26,7 @@ import java.math.BigDecimal;
 @Entity
 @NamedQueries({
     @NamedQuery(name = "Product.findByColor", query = "SELECT p FROM Product p WHERE p.color = :color"),
+    @NamedQuery(name = "Product.findByCategory", query = "SELECT p FROM Product p WHERE p.category = :category"),
     @NamedQuery(name = "Product.findAllBlack", query = "SELECT p FROM Product p WHERE p.color = 'black'"),
     @NamedQuery(name = "Product.findAllRed", query = "SELECT p FROM Product p WHERE p.color = 'red'"),
     @NamedQuery(name = "Product.findAllBlue", query = "SELECT p FROM Product p WHERE p.color = 'blue'"),
@@ -72,14 +73,23 @@ public class Product {
     private String color;
 
     /**
+     * The category of the product for multi-tenant customization.
+     * Stored as a String in the database but should match values from the Category enum.
+     * Common values are "STANDARD" or "SALE".
+     */
+    private String category;
+
+    /**
      * Default constructor required for JPA entity persistence and JSON deserialization.
+     * Sets category to STANDARD by default.
      */
     public Product() {
-        // Default constructor for JSON deserialization
+        this.category = Category.STANDARD.name();
     }
 
     /**
-     * Constructs a new Product with all attributes specified.
+     * Constructs a new Product with basic attributes (without category).
+     * Category defaults to STANDARD.
      * 
      * @param id the unique identifier for the product (can be null for new products)
      * @param name the name or title of the product
@@ -93,6 +103,26 @@ public class Product {
         this.price = price;
         this.size = size;
         this.color = color;
+        this.category = Category.STANDARD.name();
+    }
+
+    /**
+     * Constructs a new Product with all attributes including category.
+     * 
+     * @param id the unique identifier for the product (can be null for new products)
+     * @param name the name or title of the product
+     * @param price the price of the product in Euros as BigDecimal
+     * @param size the size variant of the product
+     * @param color the color of the product
+     * @param category the category of the product (STANDARD or SALE)
+     */
+    public Product(Long id, String name, BigDecimal price, String size, String color, Category category) {
+        this.id = id;
+        this.name = name;
+        this.price = price;
+        this.size = size;
+        this.color = color;
+        this.category = category.name();
     }
 
     /**
@@ -185,5 +215,33 @@ public class Product {
      */
     public void setColor(String color) {
         this.color = color;
+    }
+
+    /**
+     * Gets the category of the product.
+     * 
+     * @return the product category as String (e.g., "STANDARD", "SALE")
+     */
+    public String getCategory() {
+        return category;
+    }
+
+    /**
+     * Sets the category of the product using the Category enum.
+     * 
+     * @param category the product category to set
+     */
+    public void setCategory(Category category) {
+        this.category = category.name();
+    }
+
+    /**
+     * Sets the category of the product as a String.
+     * Should match a value from the Category enum.
+     * 
+     * @param category the product category to set as String
+     */
+    public void setCategoryString(String category) {
+        this.category = category;
     }
 }

@@ -136,4 +136,20 @@ public class ProductService {
         }
         return repository.findByColor(color.toLowerCase(), pageable);
     }
+
+    /**
+     * Retrieves products filtered by category.
+     * Used for multi-tenant filtering where different tenants
+     * see different product categories (SALE or STANDARD).
+     * 
+     * @param category the category to filter by (e.g., "SALE", "STANDARD")
+     * @return List of products matching the category
+     */
+    public List<Product> getProductsByCategory(String category) {
+        if (category == null || category.isBlank()) {
+            return repository.findAll();
+        }
+        // Convert to uppercase to match enum values stored in database
+        return repository.findByCategory(category.toUpperCase());
+    }
 }

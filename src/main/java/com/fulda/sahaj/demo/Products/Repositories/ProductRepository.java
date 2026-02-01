@@ -45,5 +45,9 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     // Paginated method for color filtering
     @Query(name = "Product.findByColor")
     Page<Product> findByColor(@Param("color") String color, Pageable pageable);
+    
+    // Method for filtering by category (for multi-tenant support)
+    @Query(name = "Product.findByCategory")
+    List<Product> findByCategory(@Param("category") String category);
 }
 

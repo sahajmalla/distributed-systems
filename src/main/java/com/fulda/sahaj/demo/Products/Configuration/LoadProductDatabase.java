@@ -1,5 +1,6 @@
 package com.fulda.sahaj.demo.Products.Configuration;
 
+import com.fulda.sahaj.demo.Products.Models.Category;
 import com.fulda.sahaj.demo.Products.Models.Product;
 import com.fulda.sahaj.demo.Products.Repositories.ProductRepository;
 import com.fulda.sahaj.demo.Products.Services.InventoryService;
@@ -26,40 +27,46 @@ public class LoadProductDatabase {
             } else {
                 log.info("Preloading products into database... Current count: {}", productCount);
 
-                Product product1 = new Product(null, "Laptop", new BigDecimal("999.99"), "XL", "red");
+                // STANDARD products - regular priced items
+                Product product1 = new Product(null, "Laptop", new BigDecimal("999.99"), "XL", "red", Category.STANDARD);
                 log.info("Preloading " + repository.save(product1));
                 
-                Product product2 = new Product(null, "Smartphone", new BigDecimal("699.99"), "M", "pink");
+                Product product2 = new Product(null, "Smartphone", new BigDecimal("699.99"), "M", "pink", Category.STANDARD);
                 log.info("Preloading " + repository.save(product2));
                 
-                Product product3 = new Product(null, "Headphones", new BigDecimal("149.99"), "S", "green");
+                Product product3 = new Product(null, "Headphones", new BigDecimal("149.99"), "S", "green", Category.STANDARD);
                 log.info("Preloading " + repository.save(product3));
                 
-                Product product4 = new Product(null, "Coffee Maker", new BigDecimal("89.99"), "XXXL", "green");
+                // SALE products - discounted items
+                Product product4 = new Product(null, "Coffee Maker", new BigDecimal("89.99"), "XXXL", "green", Category.SALE);
                 log.info("Preloading " + repository.save(product4));
                 
-                Product product5 = new Product(null, "Office Chair", new BigDecimal("199.99"), "L", "blue");
+                Product product5 = new Product(null, "Office Chair", new BigDecimal("199.99"), "L", "blue", Category.SALE);
                 log.info("Preloading " + repository.save(product5));
                 
-                Product product6 = new Product(null, "Wireless Mouse", new BigDecimal("29.99"), "S", "black");
+                // STANDARD products
+                Product product6 = new Product(null, "Wireless Mouse", new BigDecimal("29.99"), "S", "black", Category.STANDARD);
                 log.info("Preloading " + repository.save(product6));
                 
-                Product product7 = new Product(null, "Mechanical Keyboard", new BigDecimal("129.99"), "L", "white");
+                Product product7 = new Product(null, "Mechanical Keyboard", new BigDecimal("129.99"), "L", "white", Category.STANDARD);
                 log.info("Preloading " + repository.save(product7));
                 
-                Product product8 = new Product(null, "Monitor", new BigDecimal("299.99"), "XL", "black");
+                // SALE products
+                Product product8 = new Product(null, "Monitor", new BigDecimal("299.99"), "XL", "black", Category.SALE);
                 log.info("Preloading " + repository.save(product8));
                 
-                Product product9 = new Product(null, "Webcam", new BigDecimal("79.99"), "M", "black");
+                Product product9 = new Product(null, "Webcam", new BigDecimal("79.99"), "M", "black", Category.SALE);
                 log.info("Preloading " + repository.save(product9));
                 
-                Product product10 = new Product(null, "USB-C Hub", new BigDecimal("49.99"), "S", "silver");
+                // STANDARD products
+                Product product10 = new Product(null, "USB-C Hub", new BigDecimal("49.99"), "S", "silver", Category.STANDARD);
                 log.info("Preloading " + repository.save(product10));
                 
-                Product product11 = new Product(null, "Desk Lamp", new BigDecimal("39.99"), "M", "white");
+                Product product11 = new Product(null, "Desk Lamp", new BigDecimal("39.99"), "M", "white", Category.STANDARD);
                 log.info("Preloading " + repository.save(product11));
                 
-                Product product12 = new Product(null, "Standing Desk", new BigDecimal("449.99"), "XXXL", "brown");
+                // SALE product
+                Product product12 = new Product(null, "Standing Desk", new BigDecimal("449.99"), "XXXL", "brown", Category.SALE);
                 log.info("Preloading " + repository.save(product12));
             }
 

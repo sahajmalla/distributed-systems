@@ -10,7 +10,8 @@
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',
-          'X-API-KEY': 'my-secret-api-key-12345'
+          'X-API-KEY': 'my-secret-api-key-12345',
+          'X-TENANT-ID': 'shop-123'
         }
       });
       if (!response.ok) {
